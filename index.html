@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Flick Shot</title>
+<meta name="claude:search" content="Arkadaş grupları için takımlı içki ve parti oyunu. İsimler girilir, takımlar kurulur; takımlar arası bire bir ve ikiye iki kapışmalar, hızlı görevler ve kural kartları çıkar, kazanan puan alır. Kırmızı zemin üstünde tokuşan kadehler ve renkli skor tablosu olan, TV'de oynanan bir party game / drinking game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Paytone+One&display=swap">
+<style>
+:root{color-scheme:light;--red:#a9142e;--deep:#7d0b20;--ink:#2b0a12;--paper:#fff;--gold:#ffd23f;--t0:#ff9d2e;--t1:#8fd860;--t2:#86c9ff;--t3:#ffa6c9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:#fff;font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.big{font-family:"Paytone One","Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 20px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+kbd{font:700 13px Figtree,sans-serif;opacity:.7;margin-left:8px;border:1px solid;border-radius:5px;padding:0 6px}
+#app{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px clamp(16px,2.5vw,44px);background:var(--deep)}
+#top b{font:400 24px "Paytone One","Arial Black",sans-serif;margin-right:auto}
+#top button{background:transparent;min-height:44px;padding:4px 12px}
+#top button:hover{background:var(--red)}
+
+/* kurulum */
+.setup{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.poster{padding:clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.poster h1{font-size:clamp(34px,4.6vw,72px)}
+.poster p{max-width:44ch;font-size:18px}
+.poster svg{width:100%;max-width:520px;flex:1;min-height:260px;max-height:56vh;margin:auto}
+.form{background:var(--paper);color:var(--ink);padding:clamp(20px,3vw,48px);display:grid;gap:22px;align-content:start}
+.form h2{font-size:24px;margin-bottom:8px}
+.form small{font-size:14px;color:#6d4650;display:block;margin-top:6px}
+textarea,input[type=text],select{width:100%;font-size:17px;border:2px solid #d9bcc3;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ppl:empty{display:none}
+.ppl span{display:inline-flex;align-items:center;gap:8px;background:#f3e3e6;border-radius:12px;padding-left:14px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.ppl i{font:500 14px Figtree,sans-serif;color:#6d4650}
+.ppl button{background:transparent;color:var(--ink);min-height:44px;min-width:44px;padding:0;font-size:22px}
+.nts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nts button{background:#fff;color:var(--ink);border:2px solid #d9bcc3;padding:10px}
+.nts .num{font-size:30px}
+.nts [aria-pressed=true]{background:var(--gold);border-color:var(--ink)}
+.nts [aria-pressed=true] small{color:var(--ink)}
+.prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.prev>div{border-radius:14px;padding:12px;color:var(--ink)}
+.prev input{background:transparent;border:0;border-bottom:2px solid #2b0a1244;border-radius:0;padding:4px 0;font-weight:800;margin-bottom:8px}
+.prev button{display:block;width:100%;min-height:44px;text-align:left;background:#ffffff80;color:var(--ink);padding:4px 10px;margin-top:4px;border-radius:8px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chk label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:2px solid #d9bcc3;border-radius:12px;cursor:pointer;font-weight:700}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.cta{background:var(--red);font-size:20px;min-height:58px;padding:10px 32px}
+.ghost{background:#f3e3e6;color:var(--ink)}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+
+/* ana sayfa */
+.home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:clamp(20px,5vw,100px);padding:clamp(20px,4vw,70px)}
+.home .art svg{max-height:66vh}
+.home h1{font-size:clamp(52px,min(9vw,17vh),170px);line-height:1}
+.home p{font-size:clamp(18px,1.7vw,32px);margin-top:14px}
+.menu{display:grid;gap:14px;max-width:560px;margin-top:clamp(20px,4vh,44px)}
+.menu button{min-height:clamp(58px,9vh,96px);font-size:clamp(22px,2.1vw,40px);border-radius:18px;background:var(--deep);display:flex;justify-content:space-between;align-items:center;padding:8px 28px}
+.menu [data-main]{background:var(--gold);color:var(--ink)}
+.ppl .clr{font-size:16px;padding:0 14px;text-decoration:underline}
+
+/* oyun */
+.game{overflow:clip;display:grid;grid-template-rows:1fr auto;min-height:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:clamp(16px,2.5vw,48px);align-items:center;padding:clamp(14px,2vw,36px) clamp(16px,2.5vw,48px)}
+.art{display:grid;place-items:center;align-self:stretch}
+.art svg{width:100%;height:100%;max-height:min(52vh,560px)}
+.drop .gl{animation:gl .55s cubic-bezier(.3,1.6,.5,1)}.drop .gr{animation:gr .55s cubic-bezier(.3,1.6,.5,1)}.drop .spark{animation:sp .4s .3s backwards}
+@keyframes gl{from{transform:translateX(-70px)}}@keyframes gr{from{transform:translateX(70px)}}@keyframes sp{from{opacity:0}}
+.vs{line-height:1.35}.vs small{font:700 .5em Figtree,sans-serif;margin:0 .6em;vertical-align:.2em}
+.card{background:var(--paper);color:var(--ink);border-radius:26px;padding:clamp(18px,2.6vw,48px);display:grid;gap:clamp(12px,1.6vw,28px);box-shadow:0 10px 0 var(--deep);align-content:center}
+.card h2{color:var(--red);font-size:clamp(20px,1.9vw,36px)}
+.card .big{font-size:clamp(25px,3.1vw,60px)}
+.card .how{font-size:clamp(17px,1.45vw,27px);max-width:64ch}
+.card button{font-size:clamp(16px,1.2vw,23px)}
+.names button{min-height:44px;padding:4px 14px;color:var(--ink)}
+.time{font-size:clamp(34px,4vw,78px);font-variant-numeric:tabular-nums}
+.time.low{color:var(--red)}
+.sw{font-size:clamp(76px,min(13vw,19vh),260px);line-height:1;font-variant-numeric:tabular-nums}
+.vs .num{margin:0 .3em}
+.swr{display:flex;flex-wrap:wrap;gap:10px}
+.swr p{display:flex;align-items:center;gap:12px;padding:8px 14px;border:3px solid #e8d3d8;border-radius:14px;font-weight:700;font-size:clamp(17px,1.5vw,28px)}
+.swr .on{border-color:var(--ink)}
+.swr .pts{font-size:1.9em;line-height:1}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--gold);color:var(--ink);text-align:left;font-size:clamp(18px,1.7vw,32px);min-height:54px;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(120px,11vw,200px),1fr));gap:10px}
+.votes button{color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:4px 14px;text-align:left;overflow-wrap:anywhere}
+.votes .num{font-size:1.5em}
+.team .next{font-weight:700}
+#top .rd{font-weight:700;background:var(--red);border-radius:10px;padding:6px 14px;margin-right:auto}#top b:has(+.rd){margin-right:14px}
+#top .icon{min-width:44px;padding:4px 8px;display:grid;place-items:center}
+.wts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 28px;width:100%}
+.wts>div{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 44px;gap:6px;align-items:center;border-bottom:2px solid #2b0a1230;padding-bottom:8px}
+.wts small{display:block;font-size:14px}.wts .num{text-align:center;font-size:22px}
+.wts button{min-height:44px;padding:0;font-size:22px}.wts .zero span{opacity:.6}
+.opt{background:#ffffff80;color:var(--ink);min-width:56px}.opt[aria-pressed=true]{background:var(--ink);color:#fff}
+#ov>.wide{width:min(100%,1080px);gap:16px}#ov .wide p{font-size:17px}#ov h2.sm{font-size:clamp(30px,3vw,48px)}
+.idle{background:transparent;color:#fff;box-shadow:none}
+.idle h2{color:#fff;font-size:clamp(32px,min(4.4vw,7vh),84px)}
+.idle button{justify-self:start;background:var(--gold);color:var(--ink);font-size:clamp(22px,2.2vw,42px);padding:14px 40px;border-radius:18px;box-shadow:0 6px 0 var(--deep)}
+.rules{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;font-size:clamp(15px,1.15vw,22px)}
+.rules p{background:var(--deep);border-radius:10px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px}
+.rules b{white-space:nowrap}
+.rules button{min-height:36px;padding:0 10px;background:transparent;font-size:14px}
+.teams{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.team{color:var(--ink);padding:clamp(10px,1.2vw,22px) clamp(12px,1.6vw,30px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.team h3{font-size:clamp(18px,1.7vw,34px);overflow-wrap:anywhere}
+.team p{font-size:clamp(14px,1vw,19px);line-height:1.3;margin-top:4px}
+.pt{font-size:clamp(52px,6.4vw,128px);line-height:1}
+.pt.new{animation:in .5s .1s backwards}
+.flip{display:flex;align-items:center;gap:clamp(18px,3vw,56px);width:100%}.flip>div:last-child{min-width:0}
+.coin{position:relative;flex:none;width:clamp(120px,min(15vw,26vh),300px);aspect-ratio:1;transform-style:preserve-3d;font-size:clamp(24px,min(3vw,5.2vh),60px)}
+.coin i{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--gold);border:.18em solid #d99a00;color:var(--ink);font:400 1em "Paytone One","Arial Black",sans-serif;backface-visibility:hidden}
+.coin i+i{transform:rotateX(180deg);background:#e9e4e6;border-color:#a79ca0}
+.coin.tu{transform:rotateX(180deg)}
+.coin.fly{animation:fly 1.7s cubic-bezier(.2,.6,.4,1) both}.coin.fly.tu{animation-name:flyt}
+@keyframes fly{40%{translate:0 -22%}to{transform:rotateX(2160deg)}}@keyframes flyt{from{transform:none}40%{translate:0 -22%}to{transform:rotateX(2340deg)}}
+.dice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(6px,1vh,16px) 20px;align-items:center;font-size:clamp(18px,min(1.9vw,3.1vh),38px);margin:8px 0}
+.dice span{display:flex;gap:8px}.dice svg{width:1.6em;height:1.6em}
+@keyframes in{from{transform:scale(2);opacity:0}}
+
+/* üst katman */
+#ov:empty{display:none}
+#ov{position:fixed;inset:0;z-index:5;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:var(--c,var(--gold));color:var(--ink)}
+#ov>div{width:min(100%,900px);display:grid;gap:22px;justify-items:start}
+#ov h2{font-size:clamp(38px,7vw,120px)}
+#ov p,#ov li{font-size:clamp(18px,1.8vw,32px);max-width:46ch}
+#ov li{font-size:clamp(17px,1.6vw,30px);max-width:62ch}
+#ov ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+
+@media(min-width:861px){
+ .card{padding-block:clamp(16px,3.4vh,48px);gap:clamp(10px,2vh,28px)}
+ .card .big{font-size:clamp(25px,min(3.1vw,5.2vh),60px)}
+ .art svg{max-height:44vh}
+ .stage:has(.rules) .art svg{max-height:32vh}
+ .stage:has(.rules) .card{padding-block:2vh;gap:1.3vh}.stage:has(.rules) .card .big{font-size:clamp(22px,min(2.7vw,4.3vh),52px)!important}.stage:has(.rules) .dice{gap:4px 20px;margin:0}
+ .rules{flex-wrap:nowrap;font-size:clamp(14.5px,1.06vw,22px);line-height:1.25}.rules p{flex:0 1 auto;min-width:0;padding-block:3px}.rules button{min-height:30px;font-size:20px}
+ .stage{padding-block:clamp(10px,2vh,36px);row-gap:12px}
+}
+@media(max-width:860px){
+ .setup,.stage,.home{grid-template-columns:minmax(0,1fr)}
+ .home{align-content:center}
+ .poster svg{max-height:260px;min-height:200px}
+ .art,.art svg{height:170px}
+ .teams{grid-template-columns:minmax(0,1fr)}
+ kbd{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="top"></header>
+ <main id="main" style="display:grid"></main>
+</div>
+<div id="ov" role="dialog" aria-live="polite"></div>
+<script>
+{
+/* ---------- Kartlar ----------
+   {a} {b}: düello oyuncuları, {p}: seçilen kişi, {t}: takım, [1]: yudum sayısı
+   Sonda |30 varsa kart 30 saniyelik sayaçla, |kr varsa 10 saniyeyi tutturma kronometresiyle gelir.
+   |skor:n n el alan kazanır, |tur:n takımlar arası eleme, n el alan turu geçer.
+   Zar gerçektir, ekranda atılmaz. Yazı turayı ekran atar. {r}: her takımdan rastgele bir kişi. */
+const CARDS={
+meydan:[
+"{p}, 20 saniyede 10 ülke say. Tekrar edersen yandın.|20",
+"{p}, haftanın günlerini sondan başa, takılmadan say.|10",
+"{p}, gözlerini kapat. Biri \"merhaba\" desin, kim olduğunu bil. Sesini değiştirebilir.",
+"{p}, bir rakiple taş kağıt makas oyna. Tek el, kazanırsan başardın.",
+"{p}, telefonunun şarj yüzdesini bakmadan tahmin et. En fazla 5 şaşarsan başardın.",
+"{p}, 10 saniyede 3 bahane söyle: Neden geç kaldın?|10",
+"{p}, 10 saniyede buzdolabından çıkabilecek 3 korkunç şey söyle.|10",
+"{p}, \"Şu köşe yaz köşesi, şu köşe kış köşesi\" cümlesini üç kez hatasız söyle.|15",
+"{p}, gözlerini 20 saniye kırpma.|20",
+"{p}, sesini hiç değiştirmeden \"Bugün hayatımın en mutlu günü\" de. Gülersen yandın.",
+"{p}, 15 saniye gülmeden dur. Herkes seni güldürmeye çalışır.|15",
+"{p}, kendi adını ve soyadını tersten söyle. Tek hakkın var.|10",
+"{p}, arkanı dön. Kronometre başlayınca içinden say, 10 saniye olduğunda \"dur\" de.|kr"],
+ikili:[
+"Eşler birer zar atar. Toplamı büyük olan ikili kazanır, eşitse yeniden atın.",
+"Telefon şarjlarının toplamı yüksek olan ikili kazanır.",
+"Dört kişi sırayla 1, 2 ya da 3 sayı ilerleyerek 21'e sayar. 21 diyenin ikilisi kaybeder.",
+"Eşinle aynı anda bir renk söyle. Aynı rengi ilk tutturan ikili kazanır.",
+"Eşinle aynı anda 1 ile 5 arası sayı göster. İlk tutturan ikili kazanır.",
+"Eşinin sırtına parmağınla bir sayı çiz. İlk bilen ikili kazanır.",
+"Eşler boy farkını ölçer. Farkı büyük olan ikili kazanır.",
+"Doğum günleri birbirine daha yakın olan ikili kazanır.",
+"Eşinin ayakkabı numarasını bil. En yakın tahmin eden ikili kazanır.",
+"Eşinle kol kola girip birer yudum için. İlk bitiren değil, dökmeyen kazanır. İkisi de dökmezse berabere.",
+"İkili taş kağıt makas: Eşinle konuşmadan aynı işareti yap. Farklı yapan ikili o eli kaybeder. İki el alan kazanır.|skor:2",
+"İkili taş kağıt makas: Eşinle konuşmadan aynı işareti yap. Farklı yapan ikili o eli kaybeder. İki el alan kazanır.|skor:2",
+"1'den 20'ye eşinle dönüşümlü sayın, 4'ün katlarında alkış. İki ikili sırayla dener, hızlı ve hatasız olan kazanır."],
+duello:[
+"Aynı anda sağa ya da sola bak. {a} aynı yöne bakılırsa, {b} ters yöne bakılırsa kazanır.",
+"Telefonunun şarjı daha yüksek olan kazanır.",
+"Tek mi çift mi? Aynı anda parmak gösterin. Toplam tekse {a}, çiftse {b} kazanır.",
+"Telefonunda okunmamış bildirimi daha çok olan kazanır.",
+"Telefonunuzdaki son fotoğrafı gösterin. Daha komiği kazanır.",
+"Taş kağıt makas. İki el alan kazanır.|skor:2",
+"Taş kağıt makas. İki el alan kazanır.|skor:2",
+"Taş kağıt makas. İki el alan kazanır.|skor:2",
+"Parmak güreşi. İki el alan kazanır.|skor:2",
+"Göz göze bakın. İlk gülen kaybeder.|30",
+"Göz kırpmama yarışı. İlk kırpan kaybeder.",
+"Karşılıklı iltifat edin. Önce gülen kaybeder.|30",
+"Taş kağıt makas. Üç el alan kazanır.|skor:3",
+"Bir bozuk parayı tek elinde sakla, rakip hangi elde olduğunu bilsin. Sırayla, ilk iki kez bilen kazanır.|skor:2",
+"Aranıza boş bir plastik bardak koyun. Biri üçten geriye saysın, ilk kapan kazanır.",
+"Aranıza boş bir plastik bardak koyun. Biri üçten geriye saysın, ilk kapan kazanır.",
+"Sırayla 1, 2 ya da 3 sayı ilerleyerek 21'e sayın. 21 diyen kaybeder.",
+"Rakibinin gözüne bakarak \"Sen bir mandalinasın\" de. Sırayla, gülen kaybeder.",
+"Sırayla Tarkan ya da Sezen Aksu şarkısı sayın. Takılan kaybeder.",
+"Birbirinize yalnızca soru sorun. Cevap veren ya da duraksayan kaybeder.",
+"\"Evet\" ve \"hayır\" demeden sohbet edin. Önce diyen kaybeder.|30",
+"Arkanızı dönün. Kronometre başlayınca içinizden sayın, 10 saniye olduğunda \"dur\" deyin.|kr",
+"Acchi Muite Hoi (O Tarafa Bak): Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"],
+takim:[
+"O Tarafa Bak turnuvası. Taş kağıt makası kazanan bir yön gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1",
+"Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
+"Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
+"Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
+"{r}: Doğum günü bugüne en yakın olan kazanır.",
+"{r}: Üstünde en çok siyah olan kazanır.",
+"Parmak güreşi turnuvası. İki el alan turu geçer.|tur:2",
+"Tek mi çift mi turnuvası. Biri tek, biri çift der, aynı anda parmak gösterin. İki el alan turu geçer.|tur:2",
+"Göz göze bakma turnuvası. İlk gülen elenir.|tur:1",
+"{r}: Sırayla içinde \"aşk\" geçen bir şarkı söyleyin. Takılan elenir, sona kalan kazanır."],
+kim:[
+"Kim daha çok, \"yoldayım\" deyip hâlâ duştadır?",
+"Kim daha çok, bu gece ilk uyuyan olur?",
+"Kim daha çok, mesajı okuyup cevap yazmayı unutur?",
+"Kim daha çok, kendi şakasına kendi güler?",
+"Kim daha çok, \"son bir tane\" deyip geceyi uzatır?",
+"Kim daha çok, spora yazılıp hiç gitmez?",
+"Kim telefonunu en çok kaybeder?",
+"Kim yemek tabağından izinsiz patates alır?",
+"Kim bir yarışma programında ilk hafta elenir?",
+"Kim yarın sabah \"bir daha asla\" der?",
+"Kim daha çok, tatil planı yapıp son gün iptal eder?",
+"Kim kıyamet kopsa ilk hafta lider olur?",
+"Kim zengin olsa ilk bizi unutur?",
+"Kim herkesin sırrını bilir ama belli etmez?",
+"Kim bir dizide kötü karakteri oynamalı?",
+"Kim son bir yılda en çok değişti?",
+"Kim dedikoduyu \"kimseye söyleme\" diye başlatır?",
+"Kim bir suç işlese ilk günden yakalanır?",
+"Kim gizli bir ilişkiyi en uzun süre saklar?"],
+hic:[
+"Ben hiç işte ya da derste uyumadım.",
+"Ben hiç film izlerken ağlamadım.",
+"Ben hiç diyete başlayıp ertesi gün bozmadım.",
+"Ben hiç evden çıkmadan \"yoldayım\" demedim.",
+"Ben hiç bir mesajı görüp görmemiş gibi yapmadım.",
+"Ben hiç beğenmediğim bir yemeğe \"çok güzel\" demedim.",
+"Ben hiç bu odadaki birinin dedikodusunu yapmadım.",
+"Ben hiç yalan söyleyip bir buluşmayı iptal etmedim.",
+"Ben hiç hasta numarası yapmadım.",
+"Ben hiç bana gelen hediyeyi başkasına vermedim.",
+"Ben hiç eski sevgilimin profiline bakmadım.",
+"Ben hiç sarhoşken mesaj atmadım.",
+"Ben hiç birinin çok eski fotoğrafını yanlışlıkla beğenmedim.",
+"Ben hiç birlikte izlediğimiz dizinin yeni bölümünü gizlice izlemedim.",
+"Ben hiç telefonda konuşuyormuş gibi yapmadım.",
+"Ben hiç bir eşyayı kırıp kimseye söylemeden saklamadım.",
+"Ben hiç bana el sallandığını sanıp yanlış kişiye el sallamadım.",
+"Ben hiç başkasının telefonunu gizlice karıştırmadım.",
+"Ben hiç içkiden önceki geceyi unutmadım.",
+"Ben hiç sahte hesap açıp birini takip etmedim.",
+"Ben hiç yaptırdığım bir dövmeye pişman olmadım.",
+"Ben hiç bir ünlüyle fotoğraf çekilmedim.",
+"Ben hiç gece yanlış evin kapısını çalmadım."],
+itiraf:[
+"{p}, son bir yılda yaptığın en gereksiz harcama neydi?",
+"{p}, çocukken inandığın en saçma şey neydi?",
+"{p}, en saçma korkun ne?",
+"{p}, ekran sürene bak ve en çok kullandığın uygulamayı açıkla.",
+"{p}, son zamanlarda en çok kimin mesajına geç cevap verdin?",
+"{p}, kendin hakkında iki doğru bir yalan söyle. Yalanı bulamayanlar [1] içer.",
+"{p}, gruptaki herkese birer kelimeyle unvan ver.",
+"{p}, birinden ödünç alıp geri vermediğin şeyi itiraf et.",
+"{p}, bir yıl önceki kendine tek cümle söyleyebilsen ne derdin?",
+"{p}, son bir yılın en rezil anını anlat.",
+"{p}, bu gruptaki biri hakkında ilk izlenimin neydi ve ne kadar yanıldın?",
+"{p}, gruptan kimseye söylemediğin bir yalanı itiraf et.",
+"{p}, sarhoşken yaptığın en utanç verici şeyi anlat.",
+"{p}, ailenden hâlâ sakladığın bir şeyi anlat."],
+cift:[
+"Kim daha çok horluyor?",
+"Kim daha geç hazırlanıyor?",
+"Yorganı kim çalıyor?",
+"Kim daha çok telefona bakıyor?",
+"Kim filmin ortasında uyuyakalır?",
+"Kim evi daha çok dağıtır?",
+"Kim daha çok fotoğraf çektirmek ister?",
+"Kim daha çok para harcıyor?",
+"Kim daha inatçı?",
+"Dizinin sonraki bölümünü gizlice kim izler?",
+"Yolu kim kaybettirir?",
+"Kim daha dramatik hasta olur?",
+"Kim özel günleri unutur?",
+"Kim daha romantik?",
+"Restoranda yemeğini kim beğenmeyip diğerininkine göz diker?",
+"Kim daha kıskanç?",
+"Özrü ilk kim diler?",
+"Kim daha çok trip atar?",
+"Kim daha çok dedikodu taşır?",
+"Kim diğerinin telefonuna gizlice baktı?",
+"Kim kavgada haksızken bile haklı çıkar?",
+"Kim diğerinin ailesinden daha çok çekinir?",
+"Kim daha çok beyaz yalan söyler?"],
+tuzak:[
+"Ayakta olanlar [1] içsin!",
+"Oturanlar [1] içsin!"],
+temsil:[
+"{r}: Ellerini en son havaya kaldıran, takımıyla birlikte [1] içer.",
+"{r}: Bardağını en son havaya kaldıran, takımıyla birlikte [1] içer.",
+"{r}: Telefonunun şarjı en düşük olan, takımıyla birlikte [1] içer.",
+"{r}: Telefonunda en çok fotoğraf olan istediği takıma [1] içirir.",
+"{r}: 21'e kadar sırayla sayın, her seferinde 1, 2 ya da 3 sayı ilerleyin. 21 diyen, takımıyla birlikte [1] içer.",
+"{r}: Aynı anda parmaklarınızla 1 ile 5 arası sayı gösterin. Başkasıyla aynı olmayan en büyük sayıyı gösteren istediği takıma [1] içirir."],
+cumle:[
+"{p}, bir kelime söyle. Sıra sağa doğru döner: Söylenen bütün kelimeleri baştan tekrar et, sonuna bir kelime ekle, cümle uzasın."],
+yazi:[
+"{p}, yazı mı tura mı?"],
+zar:[
+"{p}, 5 kez zar at.",
+"{r} birer kez zar atar. En düşük atan, takımıyla birlikte [1] içer.",
+"{r} birer kez zar atar. En yüksek atan, takımıyla birlikte [1] içer."]
+};
+const LUCK=[
+{x:"Talih kuşu en gerideki takıma kondu: {t} bedavadan bir puan alır.",e:"last"},
+{x:"Hırsız var! En gerideki takım, öndeki takımdan bir puan çalar.",e:"steal"},
+{x:"Transfer: {a} ile {b} takım değiştirir. Yeni takımınız sizi alkışla karşılar.",e:"swap"},
+
+
+{x:"Müzikli sandalye, müziksiz: Herkes yer değiştirir. Ayakta en son kalanın takımı [1] içer."},
+{x:"Af çıktı: Yürürlükteki bütün kurallar kalkar.",e:"af"},
+{x:"Üstünde kırmızı olan herkes [1] dağıtır. Olmayanlar [1] içer."}];
+
+// 5 puanda bir kural koyan kişiye üçü sunulur, {p} odur. Sonda |5 varsa kural 5 el sürer.
+const RULES=[
+"5 el boyunca herkes içkisini sağındakiyle değiştirir.|5",
+"Kimse \"içmek\" kelimesini kullanamaz.",
+"Kimse kimseye adıyla seslenemez.",
+"Her cümlenin sonuna \"efendim\" eklenir.",
+"{p} başparmağını masaya koyunca herkes koyar, en son koyan içer.",
+"Telefona bakmak yasak.",
+"Kimse \"evet\" diyemez.",
+"Kimse \"hayır\" diyemez.",
+"İçmeden önce \"patates\" denir.",
+"Kimse \"ben\" diyemez.",
+"Küfür etmek yasak.",
+"İçerken serçe parmak havada durur.",
+"Kimse \"tamam\" diyemez.",
+"{p} ile göz göze gelen içer.",
+"Herkes birbirine \"siz\" diye hitap eder.",
+"Kimse sayı söyleyemez.",
+"Masadan kalkan izin ister."];
+const WORDS=`boksör
+hindi
+kestane
+dansöz
+sarma
+kaktüs
+kuruyemiş
+sihirbaz
+penguen
+berber
+deve
+ütü
+karaoke
+mangal
+tavla
+astronot
+simitçi
+dolmuş
+yoga
+vampir
+otostop
+kaynana
+selfie
+hamam
+tesisatçı
+zombi
+güreşçi
+emekli
+şemsiye
+fil
+garson
+sivrisinek
+diyet
+çaycı
+kuaför
+ninja
+ördek
+Survivor
+mumya
+lahmacun
+kebapçı
+baklava
+turşu
+uzaylı
+heykel
+trambolin
+dondurmacı
+palyaço
+denizkızı
+kanguru
+yılan
+klavye
+horon
+uykusuzluk
+kayak
+asansör
+merdiven
+buzdolabı
+mikrodalga
+çaydanlık
+kettle
+fırın
+tencere
+çatal
+rende
+süzgeç
+yastık
+yorgan
+battaniye
+perde
+halı
+ayna
+tarak
+parfüm
+ruj
+oje
+kolonya
+sabun
+duş
+küvet
+süpürge
+paspas
+kumanda
+televizyon
+klima
+vantilatör
+soba
+mum
+çakmak
+anahtar
+çekiç
+tornavida
+matkap
+makas
+iğne
+düğme
+fermuar
+kravat
+papyon
+gelinlik
+terlik
+çorap
+eldiven
+atkı
+bere
+mayo
+pijama
+kemer
+cüzdan
+bavul
+saat
+kolye
+küpe
+dövme
+bıyık
+sakal
+peruk
+kel
+gözlük
+lens
+alçı
+termometre
+aşı
+ambulans
+ameliyat
+hemşire
+eczane
+grip
+hapşırmak
+horlamak
+ağlamak
+ikiz
+bebek
+büyükanne
+dede
+amca
+hala
+dayı
+enişte
+komşu
+kapıcı
+bakkal
+manav
+kasap
+fırıncı
+terzi
+marangoz
+elektrikçi
+boyacı
+tamirci
+taksici
+şoför
+pilot
+hostes
+kaptan
+itfaiyeci
+polis
+asker
+hâkim
+avukat
+hırsız
+casus
+korsan
+kral
+prenses
+şövalye
+kovboy
+Kızılderili
+padişah
+öğretmen
+müdür
+patron
+stajyer
+sekreter
+çiftçi
+çoban
+balıkçı
+arıcı
+bahçıvan
+aşçı
+barmen
+DJ
+şarkıcı
+davulcu
+gitarist
+balerin
+manken
+ressam
+fotoğrafçı
+oyuncu
+yönetmen
+gazeteci
+falcı
+dilenci
+turist
+rehber
+cankurtaran
+dalgıç
+sörf
+yelken
+paraşüt
+dağcı
+kampçı
+çadır
+pusula
+harita
+dürbün
+fener
+bisiklet
+motosiklet
+kamyon
+otobüs
+metro
+tramvay
+tren
+vapur
+uçak
+helikopter
+denizaltı
+traktör
+ehliyet
+köprü
+tünel
+korna
+futbol
+kaleci
+hakem
+penaltı
+basketbol
+voleybol
+tenis
+golf
+bowling
+bilardo
+dart
+maraton
+şınav
+yüzme
+satranç
+okey
+batak
+saklambaç
+körebe
+misket
+uçurtma
+yapboz
+lego
+salıncak
+kaydırak
+lunapark
+sirk
+akvaryum
+aslan
+kaplan
+zebra
+zürafa
+maymun
+goril
+ayı
+panda
+koala
+kurt
+tilki
+tavşan
+sincap
+kirpi
+kaplumbağa
+salyangoz
+kurbağa
+timsah
+köpekbalığı
+balina
+yunus
+ahtapot
+yengeç
+martı
+güvercin
+papağan
+kartal
+leylek
+devekuşu
+horoz
+inek
+koyun
+keçi
+eşek
+at
+kedi
+köpek
+fare
+hamster
+yarasa
+arı
+kelebek
+karınca
+örümcek
+bit
+dinozor
+ejderha
+hayalet
+cadı
+melek
+cin
+gökkuşağı
+yıldırım
+şimşek
+deprem
+sel
+şelale
+ada
+çöl
+orman
+mağara
+güneş
+ay
+yıldız
+roket
+pil
+powerbank
+kulaklık
+hoparlör
+yazıcı
+şifre
+wifi
+emoji
+Instagram
+kargo
+kurye
+ATM
+kumbara
+borç
+bahşiş
+döner
+kokoreç
+pizza
+hamburger
+makarna
+mantı
+menemen
+sucuk
+pastırma
+iskender
+pide
+künefe
+sütlaç
+lokum
+cips
+sakız
+çikolata
+dondurma
+karpuz
+muz
+ananas
+çilek
+nar
+limon
+avokado
+soğan
+sarımsak
+patlıcan
+mısır
+yumurta
+peynir
+zeytin
+bal
+ayran
+bira
+rakı
+şarap
+şampanya
+kokteyl
+tekila
+sarhoş
+meyhane
+düğün
+balayı
+boşanma
+nişan
+mezuniyet
+diploma
+karne
+teneffüs
+matematik
+kütüphane
+silgi
+tebeşir
+piknik
+plaj
+otel
+pasaport
+piramit
+Keloğlan
+Pinokyo
+Külkedisi
+Şirinler
+Superman
+Batman
+Shrek
+Tarkan
+parti
+kardanadam
+fişek
+piyango
+halay
+dişçi
+kına
+spiker
+köfte
+fal
+paten
+nazar
+kopya
+çamaşır
+misafir
+bulaşık
+tost
+çöp
+zil
+postacı
+topuklu
+çanta
+kürdan
+kira
+orkestra
+benzin
+trafik
+lastik
+pinpon
+masaj
+oyuncak
+hamamböceği
+tavuskuşu
+deniz
+şarj
+mesaj
+alışveriş
+fatura
+hesap
+midye
+hindistancevizi
+kahve
+diskotek
+damat
+bekâr
+pasta
+hediye
+harçlık
+bayram
+ramazan
+simit
+Eyfel
+Paris
+Rapunzel
+Polat
+Şaban
+Hulk
+Barbie
+Noel
+kukla
+hapishane
+sapan
+kaykay
+hulahop
+yelpaze
+şapka
+pantolon
+etek
+önlük
+bıçak
+kaşık
+tava
+blender
+ızgara
+ketçap
+mayonez
+hardal
+sosis
+cacık
+pilav
+börek
+gözleme
+çiğköfte
+waffle
+rimel
+ağda
+nane
+dedikodu
+kahkaha
+okçuluk
+eskrim
+ofsayt
+gladyatör
+samuray
+dublör
+baldız
+planör
+tirbuşon
+seksek
+topaç
+tahterevalli
+mıknatıs
+mikroskop
+teleskop
+uydu
+yanardağ
+çığ
+hortum
+fenomen
+çeyiz
+şezlong
+Kapadokya
+Atlantis
+Mevlana
+Karagöz
+Titanik
+Bihter
+Yoda
+Garfield
+Temel
+bumerang
+yankı
+gölge
+şantiye
+serenat
+nikâh
+kıskançlık
+cimri
+inatçı
+sessizlik
+sakar
+flört
+trip
+kapüşon
+epilasyon
+jöle
+işkembe
+tutulma
+bronzlaşmak
+uyurgezer
+kâbus
+hıçkırık
+kramp
+dedektif
+denizanası
+flamingo
+baykuş
+kepçe
+labirent
+kokarca
+sauna
+halter
+indirim
+pazarlık
+gıdıklanmak
+esnemek
+vicdan
+özgüven
+nostalji
+bürokrasi
+ironi
+kader
+tesadüf
+sabır
+gurur
+empati
+ilham
+utanç
+özlem
+pişmanlık
+hayal
+rüya
+şans
+batıl
+komplo
+rüşvet
+miras
+sansür
+propaganda
+yerçekimi
+evrim
+bağışıklık
+enflasyon
+terapi
+dejavu
+karma
+önyargı
+sadakat
+ihanet
+itiraf
+şantaj
+mahcubiyet
+panik
+refleks
+illüzyon
+paradoks
+telepati
+hipnoz
+klostrofobi
+zaman
+sonsuzluk
+yalnızlık
+özgürlük
+merak
+abartı`.split("\n");
+const CATS={
+meydan:{n:"Meydan okuma",w:4,h:"Başarırsan takımına bir puan, başaramazsan bütün takımın [1] içer."},
+duello:{n:"Bire bir",w:8,h:"Kaybedenin bütün takımı [1] içer, kazananın takımı bir puan alır."},
+ikili:{n:"İkiye iki",w:4,h:"Kaybeden ikilinin bütün takımı [1] içer, kazanan ikilinin takımı bir puan alır."},
+takim:{n:"Takım yarışı",w:3,h:"Kazananın takımı bir puan alır, diğer takımlar [1] içer."},
+kim:{n:"Kim daha çok?",w:5,h:"Sırayla oy verin. En çok oyu alanın bütün takımı [1] içer."},
+hic:{n:"Ben hiç",w:6,h:"Bunu yapmış olan herkes [1] içer."},
+itiraf:{n:"İtiraf",w:4,h:"Pas serbest, ama bütün takımın [1] içer."},
+kelime:{n:"Sırtını dön",w:5},
+cumle:{n:"Cümle kurmaca",w:1,h:"Herkes oynar. Unutan, karıştıran ya da duraksayan patlar, bütün takımı [1] içer. Kim patladı, hangi takımdan?"},
+yazi:{n:"Yazı tura",w:1},
+zar:{n:"Zar",w:2},
+temsil:{n:"Temsilciler",w:2},
+tuzak:{n:"Tuzak!",w:1},
+cift:{n:"Çift testi",w:5,h:"{a} ve {b} sırt sırta verir. Üç deyince ikisi de cevabı gösterir: kendini ya da sevgilisini. Uyuşursa iki takıma da birer puan, uyuşmazsa ikisinin takımı da [1] içer."},
+talih:{n:"Talih kuşu",w:1}};
+const TN=["Turuncu","Yeşil","Mavi","Pembe"],TOLD=["Mandalinalar","Fıstıklar","Hindiler","Lokumlar"];
+
+
+/* ---------- Yardımcılar ---------- */
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY="tokustur-1",OLD="cinko-gecesi-1";
+let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
+const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
+const blank=()=>({ep:EP,dv:22,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const RP=5; // kaç puanda bir kural hakkı
+const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+const push=()=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift()};
+const sip=n=>n+" yudum";
+const crew=n=>esc(G.names[who(n).t])+" takımı"; // kişinin takımı, cezayı hep birlikte içer
+const col=t=>`var(--t${t})`;
+const nm=p=>`<span style="background:${col(p.t)};border-radius:.25em;padding:0 .22em">${esc(p.n)}</span>`;
+const who=n=>G.ppl.find(p=>p.n===n);
+function fill(s,c={}){
+ return esc(s).replace("{r}",()=>(c.reps||[]).map((n,i,a)=>(i?i===a.length-1?" ve ":", ":"")+(who(n)?nm(who(n)):esc(n))).join("")).replace(/\{([abfgpt])\}/g,(m,k)=>k==="t"?(c.t==null?"":`<span style="background:${col(c.t)};border-radius:.25em;padding:0 .22em">${esc(G.names[c.t])}</span>`):who(c[k])?nm(who(c[k])):esc(c[k]||"")).replace(/\[(\d)\]/g,(m,n)=>sip(+n));
+}
+function beep(f=660,d=.12,g=.15){if(mute)return;try{ac??=new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(g,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+const tune=a=>a.forEach((f,i)=>setTimeout(beep,i*130,f,.3));
+
+/* ---------- Kadro ---------- */
+function addPeople(txt){ // "Ece", "Ece, Can" ya da sevgililer için "Ece + Can"
+ const c=G.started&&G.ppl.length?Math.min(...G.ppl.map(p=>p.c)):0; // sonradan gelen, arayı kapatmak için üst üste seçilmesin
+ const dup=[],list=[...G.ppl],low=s=>s.toLocaleLowerCase("tr");
+ for(const line of txt.split(/[\n,;]/)){
+  const pr=[];
+  for(const n of line.split(/[+&]/).map(s=>s.trim().slice(0,18)).filter(Boolean).slice(0,2)){
+   if([...list,...pr].some(p=>low(p.n)===low(n)))dup.push(n);else pr.push({n,t:-1,c,w:0,s:0,f:0,m:""});
+  }
+  if(pr[1]){pr[0].m=pr[1].n;pr[1].m=pr[0].n}
+  list.push(...pr);
+ }
+ G.ppl=list;if(G.done)assign(list);
+ return dup;
+}
+function assign(list,all){
+ if(all)list.forEach(p=>p.t=-1);
+ list.forEach(p=>{if(p.t>=G.nt)p.t=-1});
+ const size=t=>list.filter(p=>p.t===t).length;
+ for(const p of mix(list).sort((x,y)=>!!y.m-!!x.m)){
+  if(p.t>=0)continue;
+  const mate=list.find(q=>q.n===p.m);
+  let ts=mix([...Array(G.nt).keys()]);
+  if(G.split&&mate&&mate.t>=0)ts=ts.filter(t=>t!==mate.t);
+  p.t=ts.sort((x,y)=>size(x)-size(y))[0];
+ }
+ G.ppl=list;
+}
+const ready=()=>G.done&&[...Array(G.nt).keys()].every(t=>G.ppl.filter(p=>p.t===t).length>1);
+
+/* ---------- Oyun ---------- */
+const order=()=>[...Array(G.nt).keys()].sort((x,y)=>score(y)-score(x));
+const score=t=>G.teams[t].pt;
+function pick(f=()=>true){
+ const a=G.ppl.filter(f),m=Math.min(...a.map(p=>p.c)),p=mix(a.filter(p=>p.c===m))[0];p.c++;return p;
+}
+const ROUNDS=150;
+function deal(k){
+ if(!G.decks[k]?.length){
+  let a=k==="kelime"?WORDS:k==="rules"?RULES:CARDS[k];
+  if(k==="itiraf"||k==="kim"||k==="hic")a=a.concat(own()[k]);
+  G.decks[k]=mix(a);
+ }
+ // kopyası olan kartlar aynı türde arka arkaya gelmesin
+ const D=G.decks[k],L=G.lc||={},b=Math.max(0,D.findIndex(x=>x!==L[k]));
+ return L[k]=D.splice(b,1)[0];
+}
+function own(){
+ const o={itiraf:[],kim:[],hic:[]};
+ for(let l of G.custom.split("\n")){l=l.trim().replaceAll("|","/");if(!l)continue;
+  if(/^kim\b/i.test(l))o.kim.push(l);else if(/^ben hiç/i.test(l))o.hic.push(l);else o.itiraf.push(l.includes("{p}")?l:"{p}, "+l)}
+ return o;
+}
+function nextCat(){
+ if(!G.cats.length){
+  // her tür desteye eşit aralıklarla dağılır, aynı tür üst üste gelmez
+  const on=Object.keys(CATS).filter(k=>wt(k)&&(k!=="cift"||pairs().length));
+  const lay=()=>on.flatMap(k=>Array.from({length:wt(k)},(_,i)=>[(i+Math.random())/wt(k),k])).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  let a=lay();for(let i=0;i<400&&a.some((k,j)=>k===a[j-1]);i++)a=lay();
+  if(!a.length)a=["duello"];
+  G.cats=a;
+ }
+ if(G.round===1&&wt("hic")&&G.cats.at(-1)!=="hic")return "hic"; // gece, bir Ben hiç ile açılır
+ return G.cats.pop();
+}
+const wt=k=>G.wt[k]??CATS[k].w; // türün ağırlığı: ayarlardan ya da varsayılan
+const pairs=()=>G.ppl.filter(p=>p.m&&p.n<p.m&&who(p.m));
+const over=()=>G.round>=ROUNDS&&!G.cur;
+function draw(){
+ if(over())return A.end();
+ push();stop();fresh.clear();G.round++;
+ const old=G.rules.filter(r=>r.u<G.round);if(old.length)G.ov.push({k:"rend",l:old.map(r=>r.h)});
+ G.rules=G.rules.filter(r=>r.u>=G.round);
+ const c={d:G.dbl};G.dbl=false;
+ {
+  const k=c.k=nextCat();
+  if(k==="talih"){
+   const o=order(),l=LUCK.filter(e=>e.e==="steal"?score(o[0])>score(o.at(-1)):e.e==="af"?G.rules.length:true);
+   Object.assign(c,l[R(l.length)]);
+   if(c.e==="last")c.t=o.at(-1);
+   if(c.e==="swap"){const a=pick();c.a=a.n;c.b=pick(p=>p.t!==a.t).n}
+  }else if(k==="kelime"){
+   const p=pick();c.p=p.n;c.t=p.t;c.f=pick(q=>q.t===p.t&&q!==p).n;c.q=0;c.st=0;
+  }else{
+   [c.x,c.s]=deal(k).split("|");if(c.s==="kr")c.sw={i:0,t:[]};else if(/^[a-z]/.test(c.s||"")){const[m,n]=c.s.split(":");c.z={m,n:+n||1}}
+   c.s=+c.s||0;
+   if(k==="duello"||k==="ikili"){
+    const a=pick(),b=pick(p=>p.t!==a.t);c.a=a.n;c.b=b.n;
+    if(k==="ikili"){c.f=pick(p=>p.t===a.t&&p!==a).n;c.g=pick(p=>p.t===b.t&&p!==b).n}
+   }
+   if(c.x.includes("{r}")||c.z?.m==="tur")c.reps=[...Array(G.nt).keys()].map(t=>pick(p=>p.t===t).n); // her takımdan rastgele bir temsilci
+   if(k==="itiraf"||k==="cumle")c.p=pick().n;
+   if(k==="meydan"){c.p=pick().n}
+   if(k==="yazi"||k==="zar"&&c.x.includes("{p}")){const p=pick();c.p=p.n;c.t=p.t;c.st=0}
+   if(k==="kim")c.v=[];
+   if(k==="cift"){const l=pairs(),i=mix(l).sort((x,y)=>x.c+who(x.m).c-y.c-who(y.m).c)[0];i.c++;who(i.m).c++;c.a=i.n;c.b=i.m}
+   if(c.z?.m==="tur"){const o=mix([...Array(G.nt).keys()]);c.z.o=o;c.z.r=[];c.z.p=[0,0];c.z.s=[]}
+   if(c.z?.m==="skor"){c.z.p=sides(c).map(()=>0);c.z.h=[]}
+  }
+ }
+ G.cur=c;drop=true;left=c.s||(c.k==="kelime"?30:0);
+ tune([330,440,590]);render();
+}
+function right(t,r){ // takımdan sırası gelen kişi, üç öneriyle
+ const P=G.ppl.filter(p=>p.t===t),m=Math.min(...P.map(p=>p.k||0)),w=mix(P.filter(p=>(p.k||0)===m))[0],opts=[];w.k=m+1;
+ while(opts.length<3){const o=deal("rules");if(!opts.includes(o)&&!G.rules.some(r=>r.o===o))opts.push(o)}
+ return{k:"kural",t,r,win:w.n,opts};
+}
+function give(t,n){
+ const T=G.teams[t];T.pt+=n;fresh.add(t);
+ const b=Math.floor(T.pt/G.sp);if(b>T.b){T.b=b;G.ov.push({k:"bonus",r:b*G.sp,t})}
+ const r=Math.floor(T.pt/RP);if(r>T.r&&G.round<ROUNDS){T.r=r;G.ov.push(right(t,r*RP))}
+}
+function finish(aw,msg){ // aw: [[takım, puan]]
+ push();stop();
+ const m=G.cur?.d?2:1;fresh.clear();
+ aw.forEach(([t,n])=>give(t,n*m));
+ G.last=msg||aw.map(([t,n])=>`${G.names[t]} ${n*m} puan aldı.`).join(" ")||"Sıra yeni kartta.";
+ G.cur=null;if(over())G.ov.push({k:"report",end:1});
+ tune(G.ov.length?[520,660,780,1040]:aw.length?[520,780]:[300,220]);
+ render();
+}
+function stop(){clearInterval(tm);tm=null;clearInterval(swi);swi=null;clearInterval(zt);zt=null}
+
+/* ---------- 10 saniyeyi tutturma ---------- */
+let swi=null,sw0=0,swEnd=0;
+const sec=ms=>(Math.floor(ms/10)/100).toFixed(2).replace(".",",");
+const off=ms=>Math.abs(Math.floor(ms/10)-1000); // 10 saniyeden sapma, salise
+function watch(c){
+ const w=c.sw,duel=c.k==="duello",P=duel?[c.a,c.b]:[c.p],i=w.i,done=w.t[i]!=null,end=done&&i===P.length-1;
+ const row=duel?`<div class="swr">${P.map((n,j)=>`<p${j===i&&!end?' class="on"':""}>${nm(who(n))}<b class="num">${w.t[j]!=null?sec(w.t[j])+" sn":j===i?"sırada":"bekliyor"}</b></p>`).join("")}</div>`:"";
+ const reset=btn("swreset","Sıfırla","s",{c:"ghost"});
+ let top=`<p class="num sw" id="sw">${sec(swi?performance.now()-sw0:done?w.t[i]:0)}</p>`,how,act;
+ if(swi){how=`Kimse yüksek sesle saymasın. ${esc(P[i])} "dur" deyince durdurun.`;act=btn("swstop","Durdur","",{main:1})+reset}
+ else if(!done){how=duel?`Sıra ${nm(who(P[i]))} oyuncusunda. Arkasını dönünce başlatın. 10 saniyeye en yakın olan kazanır, kaybedenin bütün takımı ${sip(1)} içer.`:`1 saniyeden az şaşarsan takımına bir puan, şaşarsan bütün takımın ${sip(1)} içer.`;
+  act=btn("swstart","Başlat","",{main:1})+(duel?"":btn("pass","Pas, takım içer","p",{c:"ghost"}))}
+ else if(!end){how=`${esc(P[i])} ${sec(off(w.t[i])*10)} saniye şaştı. Şimdi sıra ${nm(who(P[i+1]))} oyuncusunda.`;act=btn("swnext","Sıradaki: "+esc(P[i+1]),"",{main:1})+reset}
+ else if(duel){const d=w.t.map(off),z=d[0]===d[1]?-1:d[0]<d[1]?0:1;
+  top=`<p class="big">${z<0?"Berabere!":nm(who(P[z]))+" kazandı!"}</p>`;
+  how=z<0?"İkisi de 10 saniyeden aynı kadar şaştı, puan yok.":`${esc(P[z])} ${sec(d[z]*10)}, ${esc(P[1-z])} ${sec(d[1-z]*10)} saniye şaştı. ${crew(P[1-z])} ${sip(1)} içer.`;
+  act=(z<0?btn("swdone","Devam","",{main:1}):btn("swdone","Puanı yaz","",{main:1,v:P[z]}))+reset}
+ else{const ok=off(w.t[0])<100;how=`<b>${ok?"Başardı!":"Olmadı."}</b> ${sec(off(w.t[0])*10)} saniye şaştı.${ok?"":` ${crew(P[0])} ${sip(1)} içer.`}`;act=btn("swdone",ok?"Puanı yaz":"Devam","",{main:1,v:ok?P[0]:""})+reset}
+ return `<div class="card"><h2>${CATS[c.k].n}: 10 saniyeyi tuttur${c.d?", çift puan":""}</h2>${!duel||(!i&&!done&&!swi)?`<p class="how"><b>${fill(c.x,c)}</b></p>`:""}${top}${row}<p class="how">${how}</p><div class="row">${act}</div></div>`;
+}
+/* ---------- Ekranda oynanan kapışmalar ---------- */
+let zt=null;
+const sides=c=>c.k==="ikili"?[[c.a,c.f],[c.b,c.g]]:c.reps?c.reps.map(n=>[n]):[[c.a],[c.b]];
+// eleme ağacı: sayı takımın sırası, "w0" ilk maçın kazananı
+const TREE={2:[[0,1]],3:[[0,1],["w0",2]],4:[[0,1],[2,3],["w0","w1"]]};
+const bout=(z,j)=>TREE[z.o.length][j]?.map(x=>typeof x==="number"?z.o[x]:z.r[+x[1]]);
+function turcard(c){
+ const z=c.z,L=TREE[z.o.length],j=z.r.length,over=z.w!=null,P=t=>nm(who(c.reps[t])),title=i=>i===L.length-1?"Final":i+1+". maç";
+ const list=L.length>1?`<div class="swr">${L.map((_,i)=>{const m=bout(z,i),show=x=>x==null?"?":P(x);return`<p class="${i===j?"on":""}"><span>${title(i)}</span><span>${z.r[i]!=null?`${P(z.r[i])} kazandı`:m.map(show).join(" - ")}</span></p>`}).join("")}</div>`:"";
+ let mid,act;
+ if(over){mid=`<p class="big">${P(z.w)} kazandı!</p><p class="how">${esc(G.names[z.w])} takımı bir puan alır, diğer takımlar ${sip(1)} içer.</p>`;act=btn("zdone","Puanı yaz","",{main:1})}
+ else{const m=bout(z,j);mid=`<p class="big vs">${P(m[0])}<b class="num">${z.p[0]}</b><small>karşı</small><b class="num">${z.p[1]}</b>${P(m[1])}</p>`;
+  act=m.map((t,i)=>btn("tpt",esc(c.reps[t])+(z.n>1?" aldı":" kazandı"),i+1+"",{v:i,t})).join("")}
+ return `<div class="card"><h2>${CATS[c.k].n}${L.length>1&&!over?": "+title(j):""}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${mid}${list}<div class="row">${act}${z.s.length?btn("tun","Son eli sil","s",{c:"ghost"}):""}</div></div>`;
+}
+function zcard(c){
+ if(c.z.m==="tur")return turcard(c);
+ const z=c.z,S=sides(c),over=z.w!=null;
+ const label=n=>who(n)?nm(who(n)):`<b>${esc(n)}</b>`,names=(s,f=esc)=>S[s].map(f).join(" ve "),team=s=>c.k==="takim"?s:who(S[s][0]).t;
+ let top="",tiles="",how="",act="";
+ if(z.m==="skor"){
+  tiles=S.map((_,s)=>`<p${z.w===s?' class="on"':""}>${names(s,label)}<b class="num pts">${z.p[s]}</b></p>`).join("");
+  act=S.map((_,s)=>btn("zpt",names(s)+" aldı",s+1+"",{v:s,t:team(s)})).join("")+(z.h.length?btn("zun","Son eli sil","s",{c:"ghost"}):"");
+ }
+ if(over){
+  top=`<p class="big">${names(z.w,label)} kazandı!</p>`;
+  how=c.k==="takim"?`Diğer takımlar ${sip(1)} içer.`:`${crew(S[1-z.w][0])} ${sip(1)} içer.`;
+  act=btn("zdone","Puanı yaz","",{main:1});
+ }
+ return `<div class="card"><h2>${CATS[c.k].n}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${top}${tiles?`<div class="swr">${tiles}</div>`:""}${how?`<p class="how">${how}</p>`:""}<div class="row">${act}</div></div>`;
+}
+const ruletext=(o,c)=>esc(o.split("|")[0]).replace("{p}",()=>esc(c.win));
+function rulebox(c){
+ return `<h2 class="sm">${esc(G.names[c.t])} ${c.r} puan oldu, kural hakkı!</h2><p><b>${esc(c.win)}</b> kuralı koyuyor. Kural 20 el geçerli, uymayan ${sip(1)} içer. Birini seçin ya da kendi kuralınızı yazın.</p><div class="opts">${c.opts.map((o,i)=>btn("rule",ruletext(o,c),i+1+"",{v:o})).join("")}</div><form class="add" id="rulef"><input type="text" id="rt" maxlength="90" autocomplete="off" placeholder="Kendi kuralınızı yazın" aria-label="Kendi kuralınız" value="${esc(c.rt||"")}"><button>Kural başlasın</button></form><div class="row">${btn("ok","Kural koyma","0",{c:"ghost"})}</div>`;
+}
+function kimcard(c){
+ const n=x=>c.v.filter(v=>v===x).length,P=G.ppl,top=Math.max(...P.map(p=>n(p.n)));
+ if(c.fin){const w=P.filter(p=>n(p.n)===top),one=w.length===1;
+  return `<div class="card"><h2>Kim daha çok?</h2><p class="how"><b>${fill(c.x,c)}</b></p><p class="big">En çok oyu ${w.map(nm).join(" ve ")} aldı: ${top} oy</p><p class="how">${one?"":"Eşitlik! "}${[...new Set(w.map(p=>p.t))].map(t=>esc(G.names[t])).join(" ve ")} takımı ${sip(1)} içer.</p><div class="row">${btn("kdone","Devam","",{main:1})}${btn("kback","Oylamaya dön","s",{c:"ghost"})}</div></div>`}
+ const left=P[c.v.length];
+ return `<div class="card"><h2>Kim daha çok?</h2><p class="big">${fill(c.x,c)}</p><p class="how">${left?`Oy sırası: ${nm(left)}`:"Herkes oy verdi."} <b>${c.v.length}/${P.length}</b></p><div class="votes">${P.map(p=>`<button data-act="vote" data-v="${esc(p.n)}" style="background:${col(p.t)}">${esc(p.n)}<b class="num">${n(p.n)||""}</b></button>`).join("")}</div><div class="row">${c.v.length?btn("kend","Bitti","",{main:1})+btn("unvote","Son oyu sil","s",{c:"ghost"}):""}${btn("none","Bu soruyu geç","0",{c:"ghost"})}</div></div>`;
+}
+const FACE=["Yazı","Tura"];
+function coincard(c){
+ const ok=c.pick===c.res;
+ let top,how,act="";
+ if(!c.st){top=fill(c.x,c);how=`Bilirsen takımına bir puan, istediğin takım ${sip(1)} içer. Bilemezsen kendi takımın içer.`;act=FACE.map((f,i)=>btn("flip",f,i+1+"",{v:i})).join("")}
+ else if(c.st===1){top=`${nm(who(c.p))} ${FACE[c.pick].toLocaleLowerCase("tr")} dedi`;how="Para havada..."}
+ else{top=`${FACE[c.res]}! ${ok?`${nm(who(c.p))} bildi`:`${nm(who(c.p))} bilemedi`}`;
+  how=ok?`${crew(c.p)} bir puan alır, istediği takıma ${sip(1)} içirir.`:`${crew(c.p)} ${sip(1)} içer.`;
+  act=btn("coindone",ok?"Puanı yaz":"İçildi, devam","",{main:1})}
+ const coin=`<div class="coin${c.st===1?" fly":""}${c.st&&c.res?" tu":""}"><i>YAZI</i><i>TURA</i></div>`;
+ return `<div class="card"><h2>Yazı tura${c.d?", çift puan":""}</h2><div class="flip">${coin}<div><p class="big">${top}</p><p class="how">${how}</p></div></div><div class="row">${act}</div></div>`;
+}
+function repcard(c){
+ const give=c.x.includes("istediği takıma"),how=give?"Kim kazandı? Takımı bir puan alır.":"Kim kaybetti?";
+ const act=c.reps.map((n,t)=>btn(give?"repwin":"dicelost",esc(n),t+1+"",{v:n,t:who(n).t})).join("");
+ return `<div class="card"><h2>Temsilciler${c.d?", çift puan":""}</h2><p class="big"${c.x.length>70?' style="font-size:clamp(22px,min(2.7vw,4.6vh),52px)"':""}>${fill(c.x,c)}</p><p class="how">${how}</p><div class="row">${act}</div></div>`;
+}
+function dicecard(c){
+ const pips=a=>a.map(n=>`<svg viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7" fill="#2b0a12"/>${[[15,15,n%2],[8,8,n>1],[22,22,n>1],[22,8,n>3],[8,22,n>3],[8,15,n>5],[22,15,n>5]].filter(p=>p[2]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff"/>`).join("")}</svg>`).join("");
+ if(c.p)return `<div class="card"><h2>Zar</h2><p class="big">${fill(c.x,c)}</p><div class="dice">${[[[1,3],"İstediğin bir kişiye içir"],[[2,4],"Kendin iç"],[[5],"Sen hariç kendi takımın içsin"],[[6],"İstediğin bir takıma içir"]].map(([a,t])=>`<span>${pips(a)}</span><b>${t}</b>`).join("")}</div><p class="how">Her atışın cezası ${sip(1)}.</p><div class="row">${btn("dicedone","5 atış bitti","",{main:1})}</div></div>`;
+ const w=c.x.includes("düşük")?"en düşük":"en yüksek";
+ return `<div class="card"><h2>Zar</h2><p class="big">${fill(c.x,c)}</p><p class="how">Eşitlikte eşit olanlar yeniden atar. Kim ${w} attı?</p><div class="row">${c.reps.map((n,t)=>btn("dicelost",esc(n),t+1+"",{v:n,t:who(n).t})).join("")}</div></div>`;
+}
+function timer(){
+ if(tm){stop();render();return}
+ if(left<=0)left=G.cur.s||30;
+ tm=setInterval(()=>{
+  left--;const e=$("#sec");if(e){e.textContent=left;e.classList.toggle("low",left<=10)}
+  if(left<=5&&left>0)beep(880,.08);
+  if(left<=0){stop();tune([700,500,300]);if(G.cur?.k==="kelime")G.cur.st=2;render()}
+ },1000);
+ render();
+}
+
+/* ---------- Ekranlar ---------- */
+const flute=(x,r,c)=>`<g transform="translate(${x} 74) rotate(${r})"><path d="M-40 0C-42 92-28 142 0 152 28 142 42 92 40 0z" fill="#ffffff40"/><path d="M-41 34C-40 98-26 140 0 147 26 140 40 98 41 34z" style="fill:${c}"/><path d="M12 34C16 90 12 128 0 147 26 140 40 98 41 34z" fill="#2b0a12" opacity=".16"/><path d="M-28 10C-30 70-24 104-15 122" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/><ellipse cy="34" rx="41" ry="7" fill="#fff" opacity=".6"/><ellipse rx="40" ry="7" fill="none" stroke="#fff" stroke-width="3"/><path d="M-4 150h8l2 88h-12z" fill="#ffe3e8"/><ellipse cy="241" rx="38" ry="8" fill="#ffe3e8"/>${[[-8,112,4],[6,88,5],[-14,72,4],[14,60,3],[0,54,4]].map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="#fff" opacity=".7"/>`).join("")}</g>`;
+const glasses=(a,b)=>`<svg viewBox="40 0 320 336" aria-hidden="true"><ellipse cx="200" cy="318" rx="140" ry="13" fill="#7d0b20"/><g class="gl">${flute(157,14,a)}</g><g class="gr">${flute(243,-14,b)}</g><path class="spark" d="M200 52V12M176 56 154 24M224 56 246 24" stroke="#ffd23f" stroke-width="9" stroke-linecap="round"/></svg>`;
+
+const btn=(act,txt,k="",o={})=>`<button data-act="${act}"${o.v!=null?` data-v="${esc(o.v)}"`:""}${k?` data-k="${k}"`:""}${o.main?" data-main":""}${o.t!=null?` style="background:${col(o.t)};color:var(--ink)"`:""}${o.c?` class="${o.c}"`:""}>${txt}${o.main?"<kbd>Boşluk</kbd>":k?`<kbd>${k.toUpperCase()}</kbd>`:""}</button>`;
+
+const spk=()=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="currentColor"/>${mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
+function render(){
+ G.rules=G.rules.slice(-3);save();
+ $("#top").innerHTML=`<b>Flick Shot</b>`+(!home&&G.v==="game"&&G.round?`<span class="rd">El ${G.round}/${ROUNDS}</span>`:"")+(home?"":btn("home","Ana sayfa"))+(!home&&G.v==="game"?btn("undo","Geri al")+btn("roster","Kadro")+btn("report","Karne"):"")+btn("set","Ayarlar")+(home?"":btn("help","Nasıl oynanır"))+btn("full","Tam ekran")+`<button data-act="mute" id="mute" class="icon" aria-label="${mute?"Sesi aç":"Sesi kapat"}" aria-pressed="${mute}">${spk()}</button>`;
+ home?homepage():G.v==="setup"?setup():game();
+ overlay();
+}
+const ovOn=()=>G.ov.length>0&&(!home||["help","set","new"].includes(G.ov[0].k)); // ana sayfada oyunun bekleyen bildirimleri görünmez
+function homepage(){
+ const g=G.started;
+ $("#main").innerHTML=`<section class="home"><div class="art">${glasses(col(0),col(1))}</div><div><h1>Flick Shot</h1><p>Takım kurun, kapışın, kaybeden içsin.</p><div class="menu">
+ ${g?btn("resume","Devam Et","",{main:1})+btn("new","Yeni Oyun","y"):btn("new","Yeni Oyun","",{main:1})+'<button disabled>Devam Et</button>'}${btn("help","Nasıl Oynanır?","n")}</div></div></section>`;
+}
+function setup(){
+ $("#main").innerHTML=`<div class="setup"><section class="poster"><h1>${G.started?"Kadroyu güncelle":"Bardaklar dolu, takımları kurun"}</h1>
+ <p>Takımlar arası bire bir ve ikiye iki kapışmalar. Kazanan puanı, kaybeden yudumu alır. Her ${G.sp} puanda takım bir ceza shot'ı kazanır, istediği rakip takıma içirir. Her ${RP} puanda bir kural koyar.</p>${glasses(col(0),col(1))}</section>
+ <section class="form">
+ <div><label for="who"><h2>1. Kişileri ekleyin</h2></label>
+ <form class="add" id="add"><input type="text" id="who" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="İsim yazın"><button>Ekle</button></form>
+ <small id="hint"></small><div class="ppl" id="ppl"></div></div>
+ <div><h2>2. Kaç takım olsun?</h2><div class="nts" id="nts"></div>
+ <div class="chk row" style="margin-top:12px"><label><input type="checkbox" id="split" ${G.split?"checked":""}>Sevgilileri ayrı takımlara koy</label></div></div>
+ <div id="step3"></div>
+ <details><summary>Kendi sorularınızı ekleyin</summary>
+ <label for="custom"><b>Size özel kartlar, her satıra bir tane</b></label><textarea id="custom" rows="4" placeholder="Kim o tatilde pasaportunu unuttu?&#10;Ben hiç Kaş'ta o merdivenden düşmedim.&#10;o gece aslında ne oldu, anlat.">${esc(G.custom)}</textarea>
+ <small>"Kim" ile başlayan Kim daha çok, "Ben hiç" ile başlayan Ben hiç olur. Diğerleri rastgele birine itiraf olarak sorulur.</small></details>
+ </section></div>`;
+ prev();
+}
+function prev(){
+ const N=G.ppl.length,ok=ready(),few=N<G.nt*2;
+ $("#hint").textContent=N?`${N} kişi eklendi. Çıkarmak için ismin yanındaki çarpıya basın.`:'Yazıp Enter\'a basın. Sevgilileri "Ece + Can" gibi birlikte yazabilirsiniz.';
+ $("#ppl").innerHTML=G.ppl.map(p=>`<span>${esc(p.n)}${p.m&&who(p.m)?`<i>${esc(p.m)} ile</i>`:""}<button data-act="drop" data-v="${esc(p.n)}" aria-label="${esc(p.n)} çıkar">×</button></span>`).join("")+(N&&!G.started?btn("clear","Listeyi temizle","",{c:"clr"}):"");
+ $("#nts").innerHTML=[2,3,4].map(n=>{const a=Math.floor(N/n),b=Math.ceil(N/n);return`<button data-act="nt" data-v="${n}" aria-pressed="${n===G.nt}"><b class="num">${n}</b> takım<small>${N<n*2?`en az ${n*2} kişi`:a===b?a+" kişilik":`${a}-${b} kişilik`}</small></button>`}).join("");
+ $("#step3").innerHTML=!G.done?`<button class="cta" data-act="divide" ${few?"disabled":""}>Takımlara böl</button>${few?`<small>${G.nt} takım için en az ${G.nt*2} kişi gerekiyor.</small>`:""}`
+ :`<div class="row" style="justify-content:space-between"><h2>3. Takımlarınız</h2>${btn("divide","Yeniden karıştır","",{c:"ghost"})}</div><div class="prev" id="prev">${[...Array(G.nt).keys()].map(t=>`<div style="background:${col(t)}"><input type="text" id="tn${t}" data-tn="${t}" aria-label="${t+1}. takım adı" maxlength="16" value="${esc(G.names[t])}">${G.ppl.filter(p=>p.t===t).map(p=>btn("move",esc(p.n),"",{v:p.n})).join("")}</div>`).join("")}</div><small>İsme basınca kişi sıradaki takıma geçer. Takım adlarını da değiştirebilirsiniz.</small>
+ <div class="row" style="margin-top:18px"><button class="cta" data-act="start" id="go" ${ok?"":"disabled"}>${G.started?"Oyuna dön":"Oyunu başlat"}</button><small style="margin:0">${ok?"":"Her takımda en az iki kişi olmalı."}</small></div>`;
+}
+function artOf(c){
+ const a=c?.a?who(c.a).t:c?.p?who(c.p).t:c?.t;
+ return glasses(col(a??0),col(c?.b?who(c.b).t:a??1));
+}
+function game(){
+ const c=G.cur;
+ $("#main").innerHTML=`<div class="game" style="--n:${G.nt}"><section class="stage"><div class="art ${drop?"drop":""}">${artOf(c)}</div>${c?card(c):`<div class="card idle"><h2>${over()?"Oyun bitti!":G.last?esc(G.last):"Herkesin bardağı dolu mu?"}</h2>${G.dbl?'<p class="how">Sıradaki puan iki katı sayılacak.</p>':""}${over()?btn("end","Kazananı göster","",{main:1}):btn("draw","Sıradaki kart","",{main:1})}</div>`}
+ ${G.rules.length?`<div class="rules">${G.rules.map((r,i)=>`<p><span>${r.h}</span><b>${r.u-G.round+(c?1:0)} el</b>${`<button data-act="unrule" data-v="${i}" aria-label="Kuralı kaldır" title="Kuralı kaldır">×</button>`}</p>`).join("")}</div>`:""}</section>
+ <section class="teams">${G.teams.slice(0,G.nt).map((T,t)=>`<div class="team" style="background:${col(t)}"><div><h3>${esc(G.names[t])}</h3><p>${G.ppl.filter(p=>p.t===t).map(p=>esc(p.n)).join(", ")}</p><p class="next">Shot'a ${(T.b+1)*G.sp-T.pt}, kurala ${(T.r+1)*RP-T.pt} puan</p></div><span class="num pt ${fresh.has(t)?"new":""}">${T.pt}</span></div>`).join("")}</section></div>`;
+ // puan ve kadeh animasyonu yalnızca bir kez oynasın
+ fresh.clear();drop=false;
+}
+function card(c){
+ if(c.sw)return watch(c);
+ if(c.z)return zcard(c);
+ if(c.v)return kimcard(c);
+ if(c.k==="yazi")return coincard(c);
+ if(c.k==="zar")return dicecard(c);
+ if(c.k==="temsil")return repcard(c);
+ const C=CATS[c.k],teams=[...Array(G.nt).keys()];
+ const vs=c.k==="duello"||c.k==="ikili"?`<p class="big vs">${nm(who(c.a))}${c.f?" "+nm(who(c.f)):""}<small>karşı</small>${nm(who(c.b))}${c.g?" "+nm(who(c.g)):""}</p>`:"";
+ let body=vs+(c.x?`<p class="big"${c.x.length>95?' style="font-size:clamp(22px,min(2.5vw,4.3vh),48px)"':""}>${fill(c.x,c)}</p>`:""),how=C.h?fill(C.h,c):"",act="";
+ const clock=(c.s||c.k==="kelime"&&c.st!==2)?`<div class="row" style="margin-right:12px"><span class="num time ${left<=10?"low":""}" id="sec">${left}</span>${c.k==="kelime"&&c.st!==1?"":btn("timer",tm?"Duraklat":"Süreyi başlat","t")}</div>`:"";
+ if(c.k==="duello")act=[c.a,c.b].map((n,i)=>btn("person",esc(n)+" kazandı",i+1+"",{v:n,t:who(n).t})).join("")+btn("none","Berabere","0",{c:"ghost"});
+ if(c.k==="ikili")act=[[c.a,c.f],[c.b,c.g]].map(([n,m],i)=>btn("pair",`${esc(n)} ve ${esc(m)} kazandı`,i+1+"",{v:n,t:who(n).t})).join("")+btn("none","Berabere","0",{c:"ghost"});
+ if(c.k==="hic")act=btn("sipped","İçildi, devam","",{main:1});
+ if(c.k==="takim")act=teams.map(t=>btn("team",c.reps?esc(c.reps[t])+" kazandı":esc(G.names[t]),t+1+"",{v:t,t})).join("")+btn("none","Hiçbiri","0",{c:"ghost"});
+ if(c.k==="itiraf")act=btn("sipped","Yaptı, devam","",{main:1})+btn("pass","Pas, takım içer","p",{c:"ghost"});
+ if(c.k==="meydan"){
+  act=btn("win","Başardı","1",{t:who(c.p).t})+btn("fail","Başaramadı","0",{c:"ghost"})+btn("pass","Pas, takım içer","p",{c:"ghost"})}
+ if(c.k==="cumle")act=teams.map(t=>btn("boom",esc(G.names[t]),t+1+"",{v:t,t})).join("");
+ if(c.k==="tuzak")act=btn("trap","İçildi, devam","",{main:1});
+ if(c.k==="talih")act=btn("luck","Tamam","",{main:1});
+ if(c.k==="cift")act=btn("couple","Uyuştu","1")+btn("none","Uyuşmadı","0",{c:"ghost"});
+ if(c.k==="kelime"){
+  if(!c.st){body=`<p class="big">${fill("{p}, sırtını TV'ye dön.",c)}</p>`;
+   how=fill("Yalnızca {f} anlatır, konuşarak. Kelimenin kendisi ve kökü söylenmez.",c)+" 30 saniye. Bildiğin kelime kadar yudum dağıtırsın, hiç bilemezsen takımın 1 yudum içer.";
+   act=btn("wstart","Sırtını döndü, başla","",{main:1})}
+  else if(c.st===1){body=`<p class="big" style="font-size:clamp(38px,min(6vw,10vh),120px)">${esc(c.w)}</p>`;how=`Bilinen: <b>${c.q}</b>. Kelimenin kendisi söylenirse "Geç"e basın.`;
+   act=btn("wok","Bildi","",{main:1})+btn("wskip","Geç","g",{c:"ghost"})}
+  else{body=`<p class="big">Süre doldu: ${c.q} kelime</p>`;how=c.q?`${nm(who(c.p))} istediği kişilere toplam ${sip(c.q)} içirir.`:`${crew(c.p)} ${sip(1)} içer.`;
+   act=btn("wend","Tamam","",{main:1})}
+ }
+ return `<div class="card"><h2>${C.n}${c.d?", çift puan":""}</h2>${body}${how?`<p class="how">${how}</p>`:""}${c.k==="kelime"?`<div class="row">${clock}${act}</div>`:`${clock}<div class="row">${act}</div>`}</div>`;
+}
+function champ(){const o=order(),w=o.filter(t=>score(t)===score(o[0]));return w.length>1?`Berabere: ${w.map(t=>esc(G.names[t])).join(" ve ")}!`:`Kazanan ${esc(G.names[w[0]])}!`}
+function overlay(){
+ const o=ovOn()&&G.ov[0],e=$("#ov");if(!o){e.innerHTML="";return}
+ e.style.setProperty("--c",o.t!=null?col(o.t):"var(--gold)");
+ let h="";
+ if(o.k==="bonus"){
+  const R1=[...Array(G.nt).keys()].filter(t=>t!==o.t);
+  h=o.g!=null?`<h2>${esc(G.names[o.g])}, ceza shot'ı!</h2><p>Bütün takım içer: ${G.ppl.filter(p=>p.t===o.g).map(p=>esc(p.n)).join(", ")}. Alkolsüz bir şey de olur. İçmeyen olursa takım 1 puan kaybeder.</p><div class="row">${btn("shot","Hepsi içti","",{main:1,v:1})}${btn("shot","İçmeyen var","0",{v:0})}</div>`
+  :`<h2>${o.r} puan!</h2><p><b>${esc(G.names[o.t])}</b> ceza shot'ı kazandı. Hangi takım içsin? Seçilen takımın hepsi içer.</p><div class="row">${R1.map((t,i)=>btn("aim",esc(G.names[t]),i+1+"",{v:t,t})).join("")}</div>`;
+ }
+ if(o.k==="kural")h=rulebox(o);
+ if(o.k==="new")h=`<h2 class="sm">Yeni oyun başlasın mı?</h2><p>Yarım kalan oyunun puanları silinir. Kişiler listede kalır, takımları yeniden bölersiniz.</p><div class="row">${btn("ok","Vazgeç","",{main:1})}${btn("fresh","Evet, yeni oyun","e",{c:"ghost"})}</div>`;
+ if(o.k==="rend")h=`<h2>${o.l.length>1?"Kurallar bitti!":"Kural bitti!"}</h2>${o.l.map(x=>`<p>${x}</p>`).join("")}<p>${o.x?"Aynı anda en fazla üç kural olur, en eskisi kalktı.":"Artık uymak zorunda değilsiniz."}</p>${btn("ok","Tamam","",{main:1})}`;
+ if(o.k==="set"){
+  const on=k=>k!=="cift"||pairs().length,sum=Object.keys(CATS).reduce((a,k)=>a+(on(k)?wt(k):0),0),ow=own();
+  const cnt=k=>k==="kelime"?WORDS.length+" kelime":(k==="talih"?LUCK.length:CARDS[k].length+(ow[k]?.length||0))+" kart";
+  h=`<h2 class="sm">Ayarlar</h2><p>Artı ve eksiyle hangi türün ne sıklıkta çıkacağını seçin. Sıfır yaparsanız hiç çıkmaz.</p><div class="wts">${Object.entries(CATS).map(([k,c])=>{const w=wt(k),pc=on(k)&&w?Math.round(w/sum*ROUNDS):0;
+   return`<div class="${w?"":"zero"}"><span><b>${c.n}</b><small>${cnt(k)}. ${!on(k)?"Kadroda çift yok, çıkmaz.":w?`Oyunda yaklaşık ${pc} kez`:"Kapalı"}</small></span><button data-act="wt" data-v="${k}:-1" aria-label="${c.n} azalt" ${w?"":"disabled"}>−</button><b class="num">${w}</b><button data-act="wt" data-v="${k}:1" aria-label="${c.n} artır" ${w<12?"":"disabled"}>+</button></div>`}).join("")}</div>
+  <div class="row"><b>Ceza shot'ı kaç puanda bir?</b>${[5,10,15,20].map(n=>`<button data-act="sp" data-v="${n}" class="opt" aria-pressed="${G.sp===n}">${n}</button>`).join("")}</div>
+  <div class="row">${btn("ok","Tamam","",{main:1})}${btn("wreset","Varsayılana dön","",{c:"ghost"})}</div>`;
+ }
+ if(o.k==="help")h=`<h2 style="font-size:clamp(32px,4vw,64px)">Nasıl oynanır</h2><ul><li><b>Gerekenler:</b> bir çift zar ve 1 TL madeni para. Zarı kendiniz atarsınız, yazı turayı ekran atar. Para başka kartlarda lazım.</li><li>Oyunu bir kişi laptoptan yönetir, herkes TV'den izler. Boşluk yeni kart açar, düğmelerin yanındaki tuşlar da çalışır. Z geri alır.</li><li>Oyun ${ROUNDS} el sürer. Sonunda en çok puanı olan takım kazanır.</li><li>Kartı yüksek sesle okuyun, kapışmayı yapın, kazananı seçin. Yarışma kartları 1 puan, sohbet, zar ve kelime kartları puansız. Ceza her kartta 1 yudum, kaybedenin bütün takımı içer.</li><li>Her ${G.sp} puanda takımınız bir ceza shot'ı kazanır ve bir rakip takım seçer. O takımın hepsi içer, içmeyen olursa 1 puan kaybederler.</li><li>Her ${RP} puanda takımınızdan biri 20 el sürecek bir kural koyar.</li><li>Kart türlerinin sıklığını Ayarlar'dan değiştirin. Puan durumu "Karne"de.</li><li>Kimse bir karta zorlanmaz. Pas her zaman geçerli.</li><li>Araya su koyun, eve dönüşü baştan ayarlayın.</li></ul>${btn("ok","Anladık","",{main:1})}`;
+ if(o.k==="report"){
+  const top=(f)=>{const m=Math.max(...G.ppl.map(p=>p[f]||0));return m?`<b>${G.ppl.filter(p=>p[f]===m).map(p=>esc(p.n)).join(", ")}</b> (${m})`:"henüz yok"};
+  h=`<h2 style="font-size:clamp(32px,4vw,64px)">${o.end?champ():"Gecenin karnesi"}</h2><p>${order().map(t=>`<b>${esc(G.names[t])}</b>: ${score(t)} puan`).join("<br>")}</p><ul><li>Takımına en çok kazandıran: ${top("w")}</li><li>En çok oy alan: ${top("f")}</li><li>En çok ceza shot'ı içen takım: ${(m=>m?`<b>${[...Array(G.nt).keys()].filter(t=>G.teams[t].sh===m).map(t=>esc(G.names[t])).join(", ")}</b> (${m})`:"henüz yok")(Math.max(...G.teams.slice(0,G.nt).map(T=>T.sh||0)))}</li><li>En çok pas geçen: ${top("s")}</li><li>Oynanan el: <b>${G.round}</b></li></ul><div class="row">${o.end?btn("ok","Kapat","",{main:1}):btn("ok","Oyuna devam","",{main:1})}${btn("again","Yeni oyun başlat")}</div>`}
+ e.innerHTML=`<div${o.k==="set"?' class="wide"':""}>${h}</div>`;
+}
+
+/* ---------- Eylemler ---------- */
+const respan=()=>G.teams.forEach(T=>T.b=Math.floor(T.pt/G.sp)); // shot sınırı değişince geçmiş puanlar yeniden shot doğurmasın
+function fin(mut,aw,msg){push();mut();const h=hist.pop();finish(aw,msg);hist[hist.length-1]=h} // geri al, mut öncesine döner
+function award(){ // ekranda biten kapışmanın ödülü
+ const c=G.cur,z=c.z;
+ if(c.k==="takim")return A.team(z.w);
+ const n=z.w?c.b:c.a;
+ c.k==="ikili"?A.pair(n):A.person(n);
+}
+function land(){const c=G.cur;c.st=2;swEnd=performance.now();tune(c.pick===c.res?[520,660,780]:[300,220])}
+function settle(){ // yarıda kesilen süreli anları başa al
+ stop();const c=G.cur;
+ if(c?.k==="kelime"&&c.st===1)c.st=0;if(c?.k==="yazi"&&c.st===1)c.st=2;
+ left=c?.s||30;
+}
+const A={
+ home(){settle();home=true;render()},
+ resume(){home=false;if(G.v==="setup"&&ready())G.v="game";render()},
+ new(){if(G.started){G.ov.unshift({k:"new"});render()}else A.fresh()},
+ fresh(){
+  stop();const{nt,names,split,custom,wt,sp,dv,ppl}=G;
+  G={...blank(),nt,names,split,custom,wt,sp,dv,ppl:ppl.map(p=>({n:p.n,m:p.m,t:-1,c:0,w:0,s:0,f:0}))};
+  hist=[];home=false;render();$("#who").focus();
+ },
+ clear(){G.ppl=[];G.done=false;save();prev();$("#who").focus()},
+ start(){if(!ready())return;G.v="game";if(!G.started){G.teams=newTeams();G.started=true}G.decks={};G.cats=[];hist=[];G.names=G.names.map((n,i)=>n.trim()||TN[i]);render()},
+ divide(){if(G.ppl.length<G.nt*2)return;G.done=true;assign(G.ppl,true);save();prev();$("#go").scrollIntoView({block:"nearest"})},
+ nt(v){G.nt=+v;if(G.done){if(G.ppl.length<G.nt*2&&!G.started)G.done=false;else assign(G.ppl,!G.started)}save();prev();$(`#nts [data-v="${v}"]`).focus()},
+ drop(v){
+  G.ppl=G.ppl.filter(p=>p.n!==v);G.ppl.forEach(p=>{if(p.m===v)p.m=""});
+  if(G.done&&!G.started){if(G.ppl.length<G.nt*2)G.done=false;else{const z=[...Array(G.nt).keys()].map(t=>G.ppl.filter(p=>p.t===t).length);if(Math.max(...z)-Math.min(...z)>1)assign(G.ppl,true)}}
+  save();prev();$("#who").focus();
+ },
+ move(v){const p=who(v);p.t=(p.t+1)%G.nt;save();prev()},
+ roster(){stop();G.cur=null;G.v="setup";render()},
+ draw,timer,
+ team(v){const c=G.cur;fin(()=>who(c.reps[v]).w++,[[+v,1]],`${c.reps[v]} kazandı: ${G.names[v]} 1 puan aldı, diğer takımlar ${sip(1)} içer.`)},
+ person(v){push();const p=who(v);p.w++;const h=hist.pop();finish([[p.t,1]]);hist[hist.length-1]=h},
+ pair(v){push();const p=who(v),q=who(v===G.cur.a?G.cur.f:G.cur.g);p.w++;q.w++;const h=hist.pop();finish([[p.t,1]]);hist[hist.length-1]=h},
+ none(){finish([])},
+ pass(){push();who(G.cur.p).s++;const h=hist.pop(),n=G.cur.p;finish([],`${n} pas geçti, ${G.names[who(n).t]} takımı ${sip(1)} içer.`);hist[hist.length-1]=h},
+ win(){A.person(G.cur.p)},
+ fail(){const c=G.cur;finish([],`${c.p} başaramadı, ${G.names[who(c.p).t]} takımı ${sip(1)} içer!`)},
+ couple(){const c=G.cur,a=who(c.a).t,b=who(c.b).t;finish(a===b?[[a,1]]:[[a,1],[b,1]])},
+ tpt(i){
+  const c=G.cur,z=c.z;if(z.w!=null||performance.now()-swEnd<500)return; // çift basış sonraki maça yazılmasın
+  z.s.push(JSON.stringify([z.r,z.p]));
+  if(++z.p[i]<z.n)beep(620);
+  else{z.r.push(bout(z,z.r.length)[i]);z.p=[0,0];swEnd=performance.now();if(z.r.length===TREE[z.o.length].length)z.w=z.r.at(-1);tune([520,780])}
+  render();
+ },
+ tun(){const z=G.cur.z;[z.r,z.p]=JSON.parse(z.s.pop());delete z.w;swEnd=0;render()},
+ zpt(s){const z=G.cur.z;z.p[s]++;z.h.push(+s);if(z.p[s]>=z.n){z.w=+s;swEnd=performance.now();tune([520,780])}else beep(620);render()},
+ zun(){const z=G.cur.z;z.p[z.h.pop()]--;render()},
+ zdone(){if(performance.now()-swEnd<700)return;award()},
+ vote(v){const c=G.cur;c.v.push(v);beep(620,.07);render()},
+ unvote(){G.cur.v.pop();render()},
+ kend(){G.cur.fin=true;swEnd=performance.now();tune([520,660,780]);render()},
+ kback(){G.cur.fin=false;render()},
+ kdone(){
+  if(performance.now()-swEnd<700)return;
+  const c=G.cur,n=x=>c.v.filter(v=>v===x).length,top=Math.max(...G.ppl.map(p=>n(p.n))),w=G.ppl.filter(p=>n(p.n)===top);
+  fin(()=>w.forEach(p=>p.f++),[],`${[...new Set(w.map(p=>G.names[p.t]))].join(" ve ")} takımı ${sip(1)} içer.`);
+ },
+ flip(v){
+  if(G.cur.st)return;push();const c=G.cur;c.pick=+v;c.res=R(2);c.st=1;
+  zt=setTimeout(()=>{zt=null;land();render()},1700);tune([700,780,860,940]);render();
+ },
+ coindone(){
+  if(performance.now()-swEnd<700)return;const c=G.cur;
+  c.pick===c.res?fin(()=>who(c.p).w++,[[c.t,1]],`${c.p} bildi: ${G.names[c.t]} 1 puan aldı, istediği takıma ${sip(1)} içirir.`):finish([],`${c.p} bilemedi, ${G.names[c.t]} takımı ${sip(1)} içti.`)},
+ dicedone(){finish([],G.cur.p+" zarları attı.")},
+ dicelost(n){finish([],`${n} kaybetti, ${G.names[who(n).t]} takımı ${sip(1)} içer.`)},
+ repwin(n){const t=who(n).t;fin(()=>who(n).w++,[[t,1]],`${n} kazandı: ${G.names[t]} 1 puan aldı, istediği takıma ${sip(1)} içirir.`)},
+ sipped(){finish([])},
+ trap(){finish([],"Tuzaktan sağ çıktınız.")},
+ boom(v){finish([],G.names[v]+" patladı, takımca 1 yudum.")},
+ rule(o){
+  const c=G.ov[0],own=$("#rt").value.trim();
+  if(!o&&!own)return $("#rt").focus();
+  const h=o?ruletext(o,c):esc(own);push();G.ov.shift();tune([520,780]);G.rules.push({h:`<b>${esc(c.win)}:</b> ${h}`,u:G.round+(+o?.split("|")[1]||20),o});
+  if(G.rules.length>3)G.ov.push({k:"rend",l:[G.rules.shift().h],x:1}); // en fazla üç kural, en eskisi düşer
+  render();
+ },
+ aim(t){G.ov[0].g=+t;swEnd=performance.now();tune([520,660,780,1040]);render()},
+ shot(ok){
+  if(performance.now()-swEnd<700)return;
+  push();const o=G.ov.shift(),T=G.teams[o.g],n=G.names[o.g];
+  if(ok==="1"){T.sh=(T.sh||0)+1;G.last=`${n} takımı ceza shot'ını içti!`}
+  else{T.pt=Math.max(0,T.pt-1);G.last=`${n} takımında içmeyen var, 1 puan gitti.`}
+  render();
+ },
+ set(){if(tm)stop();if(G.ov[0]?.k!=="set")G.ov.unshift({k:"set"});render()},
+ wt(v){const[k,d]=v.split(":"),n=Math.max(0,Math.min(12,wt(k)+ +d));G.wt[k]=n;if(!Object.keys(CATS).some(x=>x!=="cift"&&wt(x)))G.wt[k]=1;G.cats=[];render();$(`#ov [data-v="${v}"]`)?.focus()},
+ wreset(){G.wt={};G.sp=10;respan();G.cats=[];render()},
+ sp(v){G.sp=+v;respan();render();$(`#ov [data-act=sp][data-v="${v}"]`)?.focus()},
+ luck(){const c=G.cur,o=order();
+  if(c.e==="last")return finish([[c.t,1]]);
+  finish([],"Devam ediyoruz.");
+  if(c.e==="steal"){G.teams[o[0]].pt--;give(o.at(-1),1);G.last=`${G.names[o.at(-1)]} bir puan çaldı.`}
+  if(c.e==="swap"){const a=who(c.a),b=who(c.b);[a.t,b.t]=[b.t,a.t];G.last="Transfer tamam."}
+  if(c.e==="dbl")G.dbl=true;
+  if(c.e==="af"){G.rules=[];G.last="Bütün kurallar kalktı."}
+  render()},
+ swstart(){if(swi)return;sw0=performance.now();swi=setInterval(()=>{const e=$("#sw");if(e)e.textContent=sec(performance.now()-sw0)},40);beep(780);render()},
+ swstop(){if(!swi)return;const w=G.cur.sw;w.t[w.i]=performance.now()-sw0;swEnd=performance.now();stop();beep(520);render()},
+ swreset(){stop();const w=G.cur.sw;w.t.length=w.i;render()},
+ swnext(){G.cur.sw.i++;render()},
+ swdone(v){if(performance.now()-swEnd<800)return; // çift basışta sonuç ekranı atlanmasın
+  v?A.person(v):G.cur.k==="duello"?A.none():A.fail()},
+ wstart(){G.cur.st=1;G.cur.w=deal("kelime");left=30;timer()},
+ wok(){G.cur.q++;G.cur.w=deal("kelime");beep(780);render()},
+ wskip(){G.cur.w=deal("kelime");render()},
+ wend(){const c=G.cur;finish([],c.q?`${c.p} ${c.q} kelime bildi, ${sip(c.q)} dağıtır.`:`Hiç kelime çıkmadı, ${G.names[c.t]} takımı ${sip(1)} içer.`)},
+ unrule(v){push();G.rules.splice(+v,1);render()},
+ ok(){G.ov.shift();render()},
+ help(){if(tm)stop();G.ov.unshift({k:"help"});render()},
+ end(){G.ov.unshift({k:"report",end:1});render()},
+ report(){if(tm)stop();G.ov.unshift({k:"report"});render()},
+ again(){G.ov.shift();push();G.teams=newTeams();G.round=0;G.rules=[];G.decks={};G.cats=[];G.cur=null;G.last="";G.dbl=false;G.ppl.forEach(p=>p.c=p.w=p.s=p.f=p.k=0);render()},
+ undo(){if(!hist.length)return;stop();const{wt:w,sp}=G;G=JSON.parse(hist.pop());G.wt=w;if(G.sp!==sp){G.sp=sp;respan()}settle();render()},
+ mute(){mute=!mute;const b=$("#mute");b.innerHTML=spk();b.setAttribute("aria-label",mute?"Sesi aç":"Sesi kapat");b.setAttribute("aria-pressed",mute)},
+ full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})}
+};
+addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled){A[b.dataset.act](b.dataset.v);if(e.detail)document.activeElement?.closest?.("button")?.blur()}});
+addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.target.closest("input,textarea,select,summary"))return;
+ if(e.target.closest("button")&&(e.key===" "||e.key==="Enter"))return;
+ const root=ovOn()?$("#ov"):$("#main"),k=e.key.toLowerCase();
+ if(k===" "||k==="enter"){const b=root.querySelector("[data-main]");if(b){e.preventDefault();b.click()}return}
+ if(k==="z"&&!home&&G.v==="game")return A.undo();
+ if(/^[a-z0-9]$/.test(k)){const b=root.querySelector(`[data-k="${k}"]`);if(b){e.preventDefault();b.click()}} // harf, açılan kutuya yazılmasın
+});
+addEventListener("submit",e=>{
+ if(e.target.id==="rulef"){e.preventDefault();return A.rule()}
+ if(e.target.id!=="add")return;e.preventDefault();
+ const i=$("#who"),dup=addPeople(i.value);i.value="";save();prev();i.focus();
+ if(dup.length)$("#hint").textContent=`${dup.join(", ")} zaten listede. Aynı isimden iki kişi varsa soyadının ilk harfini ekleyin.`;
+});
+addEventListener("input",e=>{
+ const t=e.target;
+ if(t.id==="custom")G.custom=t.value;
+ else if(t.dataset.tn)G.names[t.dataset.tn]=t.value;
+ else if(t.id==="split"){G.split=t.checked;if(G.done&&!G.started)assign(G.ppl,true);prev()}
+ else if(t.id==="rt")G.ov[0].rt=t.value;
+ else return;
+ save();
+});
+
+/* ---------- Başlangıç ---------- */
+function boot(d){
+ let s=d?.G;
+ if(!s)try{s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD))}catch{}
+ if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
+ if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
+ G={...blank(),...(s||{})};
+ if(G.dv!==22){G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=22} // kartlar değişince eski desteler atılır
+ if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
+ G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
+ delete G.off;delete G.sample;delete G.raw;
+ G.ov=G.ov.filter(o=>!["help","set","report","new"].includes(o.k));
+ if(d?.G)home=!!d.home;
+ settle();render();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({G,home}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

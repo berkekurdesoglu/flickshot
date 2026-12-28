@@ -1,0 +1,4 @@
+# yalnızca paylaşılan önizleme ayarı tutulur
+.claude/*
+!.claude/launch.json
+node_modules/

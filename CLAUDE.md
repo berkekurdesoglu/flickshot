@@ -1,0 +1,21 @@
+# Flick Shot: geliştirme notları
+
+Kurulum, dosyalar ve test için README.md'ye bakın. Kullanıcıyla Türkçe konuşun.
+
+## Akış
+
+- Çalışmaya `git pull` ile başlayın. Bir değişiklik denenip bitince repo güncel tutulsun diye commit'leyip `main`'e gönderin.
+- Kart değişince: `dv` sayısını üç yerde artırın, `node araclar/kartlar.js` çalıştırın.
+- `EP` sayısını artırmak bütün kayıtlı oyunları siler. Yalnızca kullanıcı sıfırlama isterse yapın.
+- Oyun ayrıca kullanıcının claude.ai hesabında "Flick Shot" ve "Flick Shot Kartları" adlı iki özel sayfada durur. Değişiklikten sonra yenilerini oluşturmayın, bunları güncelleyin.
+- Repo herkese açık: kişi adı, e-posta ya da özel link yazmayın.
+
+## Oyun kararları
+
+- Kartlar basit ve anında yapılabilir olsun. Hazırlık, hayvan sesi ve taklit yok.
+- Oyuncuları her zaman oyun seçer, herkese eşit sıra gelir. Bütün takımın aynı anda yaptığı görev yok. Ben hiç, Kim daha çok ve Cümle kurmaca'yı herkes oynar.
+- Puan yalnızca yarışma kartlarında, 1 puan. Ceza 1 yudum, kaybedenin bütün takımı içer.
+- 5 puanda bir kural, 10 puanda bir (ayarlanabilir) ceza shot'ı.
+- Kolay, orta, zor ayrımı denendi ve kaldırıldı. Kartlar karışık gelir, ilk kart her zaman Ben hiç.
+- İstenmeyen kart tarzları: ilk dokunan ya da ilk kalkan kazanır, denge ve dayanma, şınav ve plank, bozuk para ya da peçete atma, "ilk şunu diyen", yasak kelime, alından peçete düşürme.
+- Sevilen tarzlar: taş kağıt makas, turnuva, bakışma, blöf, şans ve telefon karşılaştırma, eşinle uyuşma.
