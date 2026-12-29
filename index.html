@@ -329,8 +329,9 @@ cumle:[
 "{p}, bir kelime söyle. Sıra sağa doğru döner: Söylenen bütün kelimeleri baştan tekrar et, sonuna bir kelime ekle, cümle uzasın."],
 yazi:[
 "{p}, yazı mı tura mı?"],
+zar5:[
+"{p}, 5 kez zar at."],
 zar:[
-"{p}, 5 kez zar at.",
 "{r} birer kez zar atar. En düşük atan, takımıyla birlikte [1] içer.",
 "{r} birer kez zar atar. En yüksek atan, takımıyla birlikte [1] içer."]
 };
@@ -979,6 +980,7 @@ kelime:{n:"Sırtını dön",w:5},
 cumle:{n:"Cümle kurmaca",w:1,h:"Herkes oynar. Unutan, karıştıran ya da duraksayan patlar, bütün takımı [1] içer. Kim patladı, hangi takımdan?"},
 yazi:{n:"Yazı tura",w:1},
 zar:{n:"Zar",w:2},
+zar5:{n:"Joker: 5 zar",w:1}, // nadir: ağırlığı, bir oyunda tam kaç kez çıkacağıdır
 temsil:{n:"Temsilciler",w:2},
 tuzak:{n:"Tuzak!",w:1},
 cift:{n:"Çift testi",w:5,h:"{a} ve {b} sırt sırta verir. Üç deyince ikisi de cevabı gösterir: kendini ya da sevgilisini. Uyuşursa iki takıma da birer puan, uyuşmazsa ikisinin takımı da [1] içer."},
@@ -993,7 +995,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j]
 const KEY="tokustur-1",OLD="cinko-gecesi-1";
 let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
 const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
-const blank=()=>({ep:EP,dv:22,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const blank=()=>({ep:EP,dv:23,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
 const RP=5; // kaç puanda bir kural hakkı
 const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -1063,9 +1065,12 @@ function own(){
  return o;
 }
 function nextCat(){
+ const J=wt("zar5");
+ if(G.jk?.length!==J)G.jk=Array.from({length:J},(_,i)=>2+Math.floor((i+Math.random())/J*(ROUNDS-1))); // jokerin çıkacağı eller
+ if(G.jk.includes(G.round))return "zar5";
  if(!G.cats.length){
   // her tür desteye eşit aralıklarla dağılır, aynı tür üst üste gelmez
-  const on=Object.keys(CATS).filter(k=>wt(k)&&(k!=="cift"||pairs().length));
+  const on=Object.keys(CATS).filter(k=>wt(k)&&k!=="zar5"&&(k!=="cift"||pairs().length));
   const lay=()=>on.flatMap(k=>Array.from({length:wt(k)},(_,i)=>[(i+Math.random())/wt(k),k])).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   let a=lay();for(let i=0;i<400&&a.some((k,j)=>k===a[j-1]);i++)a=lay();
   if(!a.length)a=["duello"];
@@ -1102,7 +1107,7 @@ function draw(){
    if(c.x.includes("{r}")||c.z?.m==="tur")c.reps=[...Array(G.nt).keys()].map(t=>pick(p=>p.t===t).n); // her takımdan rastgele bir temsilci
    if(k==="itiraf"||k==="cumle")c.p=pick().n;
    if(k==="meydan"){c.p=pick().n}
-   if(k==="yazi"||k==="zar"&&c.x.includes("{p}")){const p=pick();c.p=p.n;c.t=p.t;c.st=0}
+   if(k==="yazi"||k==="zar5"){const p=pick();c.p=p.n;c.t=p.t;c.st=0}
    if(k==="kim")c.v=[];
    if(k==="cift"){const l=pairs(),i=mix(l).sort((x,y)=>x.c+who(x.m).c-y.c-who(y.m).c)[0];i.c++;who(i.m).c++;c.a=i.n;c.b=i.m}
    if(c.z?.m==="tur"){const o=mix([...Array(G.nt).keys()]);c.z.o=o;c.z.r=[];c.z.p=[0,0];c.z.s=[]}
@@ -1214,7 +1219,7 @@ function repcard(c){
 }
 function dicecard(c){
  const pips=a=>a.map(n=>`<svg viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7" fill="#2b0a12"/>${[[15,15,n%2],[8,8,n>1],[22,22,n>1],[22,8,n>3],[8,22,n>3],[8,15,n>5],[22,15,n>5]].filter(p=>p[2]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff"/>`).join("")}</svg>`).join("");
- if(c.p)return `<div class="card"><h2>Zar</h2><p class="big">${fill(c.x,c)}</p><div class="dice">${[[[1,3],"İstediğin bir kişiye içir"],[[2,4],"Kendin iç"],[[5],"Sen hariç kendi takımın içsin"],[[6],"İstediğin bir takıma içir"]].map(([a,t])=>`<span>${pips(a)}</span><b>${t}</b>`).join("")}</div><p class="how">Her atışın cezası ${sip(1)}.</p><div class="row">${btn("dicedone","5 atış bitti","",{main:1})}</div></div>`;
+ if(c.p)return `<div class="card"><h2>${CATS.zar5.n}</h2><p class="big">${fill(c.x,c)}</p><div class="dice">${[[[1,3],"İstediğin bir kişiye içir"],[[2,4],"Kendin iç"],[[5],"Sen hariç kendi takımın içsin"],[[6],"İstediğin bir takıma içir"]].map(([a,t])=>`<span>${pips(a)}</span><b>${t}</b>`).join("")}</div><p class="how">Her atışın cezası ${sip(1)}.</p><div class="row">${btn("dicedone","5 atış bitti","",{main:1})}</div></div>`;
  const w=c.x.includes("düşük")?"en düşük":"en yüksek";
  return `<div class="card"><h2>Zar</h2><p class="big">${fill(c.x,c)}</p><p class="how">Eşitlikte eşit olanlar yeniden atar. Kim ${w} attı?</p><div class="row">${c.reps.map((n,t)=>btn("dicelost",esc(n),t+1+"",{v:n,t:who(n).t})).join("")}</div></div>`;
 }
@@ -1290,7 +1295,7 @@ function card(c){
  if(c.z)return zcard(c);
  if(c.v)return kimcard(c);
  if(c.k==="yazi")return coincard(c);
- if(c.k==="zar")return dicecard(c);
+ if(c.k==="zar"||c.k==="zar5")return dicecard(c);
  if(c.k==="temsil")return repcard(c);
  const C=CATS[c.k],teams=[...Array(G.nt).keys()];
  const vs=c.k==="duello"||c.k==="ikili"?`<p class="big vs">${nm(who(c.a))}${c.f?" "+nm(who(c.f)):""}<small>karşı</small>${nm(who(c.b))}${c.g?" "+nm(who(c.g)):""}</p>`:"";
@@ -1332,10 +1337,10 @@ function overlay(){
  if(o.k==="new")h=`<h2 class="sm">Yeni oyun başlasın mı?</h2><p>Yarım kalan oyunun puanları silinir. Kişiler listede kalır, takımları yeniden bölersiniz.</p><div class="row">${btn("ok","Vazgeç","",{main:1})}${btn("fresh","Evet, yeni oyun","e",{c:"ghost"})}</div>`;
  if(o.k==="rend")h=`<h2>${o.l.length>1?"Kurallar bitti!":"Kural bitti!"}</h2>${o.l.map(x=>`<p>${x}</p>`).join("")}<p>${o.x?"Aynı anda en fazla üç kural olur, en eskisi kalktı.":"Artık uymak zorunda değilsiniz."}</p>${btn("ok","Tamam","",{main:1})}`;
  if(o.k==="set"){
-  const on=k=>k!=="cift"||pairs().length,sum=Object.keys(CATS).reduce((a,k)=>a+(on(k)?wt(k):0),0),ow=own();
+  const on=k=>k!=="cift"||pairs().length,sum=Object.keys(CATS).reduce((a,k)=>a+(on(k)&&k!=="zar5"?wt(k):0),0),ow=own();
   const cnt=k=>k==="kelime"?WORDS.length+" kelime":(k==="talih"?LUCK.length:CARDS[k].length+(ow[k]?.length||0))+" kart";
   h=`<h2 class="sm">Ayarlar</h2><p>Artı ve eksiyle hangi türün ne sıklıkta çıkacağını seçin. Sıfır yaparsanız hiç çıkmaz.</p><div class="wts">${Object.entries(CATS).map(([k,c])=>{const w=wt(k),pc=on(k)&&w?Math.round(w/sum*ROUNDS):0;
-   return`<div class="${w?"":"zero"}"><span><b>${c.n}</b><small>${cnt(k)}. ${!on(k)?"Kadroda çift yok, çıkmaz.":w?`Oyunda yaklaşık ${pc} kez`:"Kapalı"}</small></span><button data-act="wt" data-v="${k}:-1" aria-label="${c.n} azalt" ${w?"":"disabled"}>−</button><b class="num">${w}</b><button data-act="wt" data-v="${k}:1" aria-label="${c.n} artır" ${w<12?"":"disabled"}>+</button></div>`}).join("")}</div>
+   return`<div class="${w?"":"zero"}"><span><b>${c.n}</b><small>${cnt(k)}. ${!on(k)?"Kadroda çift yok, çıkmaz.":w?k==="zar5"?`Oyunda ${w} kez`:`Oyunda yaklaşık ${pc} kez`:"Kapalı"}</small></span><button data-act="wt" data-v="${k}:-1" aria-label="${c.n} azalt" ${w?"":"disabled"}>−</button><b class="num">${w}</b><button data-act="wt" data-v="${k}:1" aria-label="${c.n} artır" ${w<12?"":"disabled"}>+</button></div>`}).join("")}</div>
   <div class="row"><b>Ceza shot'ı kaç puanda bir?</b>${[5,10,15,20].map(n=>`<button data-act="sp" data-v="${n}" class="opt" aria-pressed="${G.sp===n}">${n}</button>`).join("")}</div>
   <div class="row">${btn("ok","Tamam","",{main:1})}${btn("wreset","Varsayılana dön","",{c:"ghost"})}</div>`;
  }
@@ -1371,7 +1376,7 @@ const A={
   hist=[];home=false;render();$("#who").focus();
  },
  clear(){G.ppl=[];G.done=false;save();prev();$("#who").focus()},
- start(){if(!ready())return;G.v="game";if(!G.started){G.teams=newTeams();G.started=true}G.decks={};G.cats=[];hist=[];G.names=G.names.map((n,i)=>n.trim()||TN[i]);render()},
+ start(){if(!ready())return;G.v="game";if(!G.started){G.teams=newTeams();G.started=true}G.decks={};G.cats=[];G.jk=null;hist=[];G.names=G.names.map((n,i)=>n.trim()||TN[i]);render()},
  divide(){if(G.ppl.length<G.nt*2)return;G.done=true;assign(G.ppl,true);save();prev();$("#go").scrollIntoView({block:"nearest"})},
  nt(v){G.nt=+v;if(G.done){if(G.ppl.length<G.nt*2&&!G.started)G.done=false;else assign(G.ppl,!G.started)}save();prev();$(`#nts [data-v="${v}"]`).focus()},
  drop(v){
@@ -1465,7 +1470,7 @@ const A={
  help(){if(tm)stop();G.ov.unshift({k:"help"});render()},
  end(){G.ov.unshift({k:"report",end:1});render()},
  report(){if(tm)stop();G.ov.unshift({k:"report"});render()},
- again(){G.ov.shift();push();G.teams=newTeams();G.round=0;G.rules=[];G.decks={};G.cats=[];G.cur=null;G.last="";G.dbl=false;G.ppl.forEach(p=>p.c=p.w=p.s=p.f=p.k=0);render()},
+ again(){G.ov.shift();push();G.teams=newTeams();G.round=0;G.rules=[];G.decks={};G.cats=[];G.jk=null;G.cur=null;G.last="";G.dbl=false;G.ppl.forEach(p=>p.c=p.w=p.s=p.f=p.k=0);render()},
  undo(){if(!hist.length)return;stop();const{wt:w,sp}=G;G=JSON.parse(hist.pop());G.wt=w;if(G.sp!==sp){G.sp=sp;respan()}settle();render()},
  mute(){mute=!mute;const b=$("#mute");b.innerHTML=spk();b.setAttribute("aria-label",mute?"Sesi aç":"Sesi kapat");b.setAttribute("aria-pressed",mute)},
  full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})}
@@ -1503,7 +1508,7 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==22){G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=22} // kartlar değişince eski desteler atılır
+ if(G.dv!==23){G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=23} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;
