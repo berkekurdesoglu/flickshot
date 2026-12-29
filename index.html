@@ -219,10 +219,12 @@ duello:[
 "Sırayla Tarkan ya da Sezen Aksu şarkısı sayın. Takılan kaybeder.",
 "Birbirinize yalnızca soru sorun. Cevap veren ya da duraksayan kaybeder.",
 "\"Evet\" ve \"hayır\" demeden sohbet edin. Önce diyen kaybeder.|30",
-"Arkanızı dönün. Kronometre başlayınca içinizden sayın, 10 saniye olduğunda \"dur\" deyin.|kr",
-"Acchi Muite Hoi (O Tarafa Bak): Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"],
+"Arkanızı dönün. Kronometre başlayınca içinizden sayın, 10 saniye olduğunda \"dur\" deyin.|kr"],
+bakd:[
+"Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"],
+bakt:[
+"Turnuva. Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1"],
 takim:[
-"O Tarafa Bak turnuvası. Taş kağıt makası kazanan bir yön gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
@@ -980,6 +982,8 @@ kelime:{n:"Sırtını dön",w:5},
 cumle:{n:"Cümle kurmaca",w:1,h:"Herkes oynar. Unutan, karıştıran ya da duraksayan patlar, bütün takımı [1] içer. Kim patladı, hangi takımdan?"},
 yazi:{n:"Yazı tura",w:1},
 zar:{n:"Zar",w:2},
+bakd:{n:"Bire bir O Tarafa Bak",w:1},
+bakt:{n:"Takım yarışı O Tarafa Bak",w:1},
 zar5:{n:"Joker: 5 zar",w:1}, // nadir: ağırlığı, bir oyunda tam kaç kez çıkacağıdır
 temsil:{n:"Temsilciler",w:2},
 tuzak:{n:"Tuzak!",w:1},
@@ -995,7 +999,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j]
 const KEY="tokustur-1",OLD="cinko-gecesi-1";
 let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
 const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
-const blank=()=>({ep:EP,dv:23,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const blank=()=>({ep:EP,dv:24,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
 const RP=5; // kaç puanda bir kural hakkı
 const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -1064,6 +1068,7 @@ function own(){
   if(/^kim\b/i.test(l))o.kim.push(l);else if(/^ben hiç/i.test(l))o.hic.push(l);else o.itiraf.push(l.includes("{p}")?l:"{p}, "+l)}
  return o;
 }
+const BASE={bakd:"duello",bakt:"takim"},base=k=>BASE[k]||k; // ayrı ayarlanan ama bu tür gibi oynanan kartlar
 function nextCat(){
  const J=wt("zar5");
  if(G.jk?.length!==J)G.jk=Array.from({length:J},(_,i)=>2+Math.floor((i+Math.random())/J*(ROUNDS-1))); // jokerin çıkacağı eller
@@ -1072,7 +1077,7 @@ function nextCat(){
   // her tür desteye eşit aralıklarla dağılır, aynı tür üst üste gelmez
   const on=Object.keys(CATS).filter(k=>wt(k)&&k!=="zar5"&&(k!=="cift"||pairs().length));
   const lay=()=>on.flatMap(k=>Array.from({length:wt(k)},(_,i)=>[(i+Math.random())/wt(k),k])).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-  let a=lay();for(let i=0;i<400&&a.some((k,j)=>k===a[j-1]);i++)a=lay();
+  let a=lay();for(let i=0;i<400&&a.some((k,j)=>base(k)===base(a[j-1]));i++)a=lay();
   if(!a.length)a=["duello"];
   G.cats=a;
  }
@@ -1089,7 +1094,7 @@ function draw(){
  G.rules=G.rules.filter(r=>r.u>=G.round);
  const c={d:G.dbl};G.dbl=false;
  {
-  const k=c.k=nextCat();
+  const o=nextCat(),k=c.k=base(o);if(o!==k)c.o=o;
   if(k==="talih"){
    const o=order(),l=LUCK.filter(e=>e.e==="steal"?score(o[0])>score(o.at(-1)):e.e==="af"?G.rules.length:true);
    Object.assign(c,l[R(l.length)]);
@@ -1098,7 +1103,7 @@ function draw(){
   }else if(k==="kelime"){
    const p=pick();c.p=p.n;c.t=p.t;c.f=pick(q=>q.t===p.t&&q!==p).n;c.q=0;c.st=0;
   }else{
-   [c.x,c.s]=deal(k).split("|");if(c.s==="kr")c.sw={i:0,t:[]};else if(/^[a-z]/.test(c.s||"")){const[m,n]=c.s.split(":");c.z={m,n:+n||1}}
+   [c.x,c.s]=deal(o).split("|");if(c.s==="kr")c.sw={i:0,t:[]};else if(/^[a-z]/.test(c.s||"")){const[m,n]=c.s.split(":");c.z={m,n:+n||1}}
    c.s=+c.s||0;
    if(k==="duello"||k==="ikili"){
     const a=pick(),b=pick(p=>p.t!==a.t);c.a=a.n;c.b=b.n;
@@ -1171,7 +1176,7 @@ function turcard(c){
  if(over){mid=`<p class="big">${P(z.w)} kazandı!</p><p class="how">${esc(G.names[z.w])} takımı bir puan alır, diğer takımlar ${sip(1)} içer.</p>`;act=btn("zdone","Puanı yaz","",{main:1})}
  else{const m=bout(z,j);mid=`<p class="big vs">${P(m[0])}<b class="num">${z.p[0]}</b><small>karşı</small><b class="num">${z.p[1]}</b>${P(m[1])}</p>`;
   act=m.map((t,i)=>btn("tpt",esc(c.reps[t])+(z.n>1?" aldı":" kazandı"),i+1+"",{v:i,t})).join("")}
- return `<div class="card"><h2>${CATS[c.k].n}${L.length>1&&!over?": "+title(j):""}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${mid}${list}<div class="row">${act}${z.s.length?btn("tun","Son eli sil","s",{c:"ghost"}):""}</div></div>`;
+ return `<div class="card"><h2>${CATS[c.o||c.k].n}${L.length>1&&!over?": "+title(j):""}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${mid}${list}<div class="row">${act}${z.s.length?btn("tun","Son eli sil","s",{c:"ghost"}):""}</div></div>`;
 }
 function zcard(c){
  if(c.z.m==="tur")return turcard(c);
@@ -1187,7 +1192,7 @@ function zcard(c){
   how=c.k==="takim"?`Diğer takımlar ${sip(1)} içer.`:`${crew(S[1-z.w][0])} ${sip(1)} içer.`;
   act=btn("zdone","Puanı yaz","",{main:1});
  }
- return `<div class="card"><h2>${CATS[c.k].n}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${top}${tiles?`<div class="swr">${tiles}</div>`:""}${how?`<p class="how">${how}</p>`:""}<div class="row">${act}</div></div>`;
+ return `<div class="card"><h2>${CATS[c.o||c.k].n}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${top}${tiles?`<div class="swr">${tiles}</div>`:""}${how?`<p class="how">${how}</p>`:""}<div class="row">${act}</div></div>`;
 }
 const ruletext=(o,c)=>esc(o.split("|")[0]).replace("{p}",()=>esc(c.win));
 function rulebox(c){
@@ -1508,7 +1513,7 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==23){G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=23} // kartlar değişince eski desteler atılır
+ if(G.dv!==24){G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=24} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;

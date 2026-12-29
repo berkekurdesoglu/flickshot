@@ -4,7 +4,7 @@ const fs=require("fs"),h=fs.readFileSync("index.html","utf8");
 const i=h.indexOf("const CARDS={"),j=h.indexOf("const WORDS=");
 const{CARDS,LUCK,RULES}=new Function(h.slice(i,j)+";return{CARDS,LUCK,RULES}")();
 const WORDS=h.match(/const WORDS=`([\s\S]*?)`/)[1].split("\n");
-const N={hic:["Ben hiç","BH"],kim:["Kim daha çok?","KD"],itiraf:["İtiraf","İT"],cift:["Çift testi","ÇT"],duello:["Bire bir","BB"],ikili:["İkiye iki","İİ"],takim:["Takım yarışı","TY"],temsil:["Temsilciler","TE"],meydan:["Meydan okuma","MO"],cumle:["Cümle kurmaca","CK"],zar:["Zar","ZA"],zar5:["Joker: 5 zar","JK"],yazi:["Yazı tura","YT"],talih:["Talih kuşu","TK"],tuzak:["Tuzak","TZ"],kural:["Kural önerileri","KU"],kelime:["Sırtını dön kelimeleri","KE"]};
+const N={hic:["Ben hiç","BH"],kim:["Kim daha çok?","KD"],itiraf:["İtiraf","İT"],cift:["Çift testi","ÇT"],duello:["Bire bir","BB"],ikili:["İkiye iki","İİ"],takim:["Takım yarışı","TY"],temsil:["Temsilciler","TE"],meydan:["Meydan okuma","MO"],cumle:["Cümle kurmaca","CK"],bakd:["Bire bir O Tarafa Bak","OB"],bakt:["Takım yarışı O Tarafa Bak","OT"],zar:["Zar","ZA"],zar5:["Joker: 5 zar","JK"],yazi:["Yazı tura","YT"],talih:["Talih kuşu","TK"],tuzak:["Tuzak","TZ"],kural:["Kural önerileri","KU"],kelime:["Sırtını dön kelimeleri","KE"]};
 const S={...CARDS,talih:LUCK.map(l=>l.x),kural:RULES,kelime:WORDS};
 const say=t=>t.replaceAll("{r}","Her takımdan bir kişi").replace("{p}, ","").replaceAll("{p}","(kuralı koyan)").replaceAll("{t}","(sonuncu takım)").replaceAll("{a}","(1. oyuncu)").replaceAll("{b}","(2. oyuncu)").replaceAll("{f}","(eşi)").replaceAll("{g}","(eşi)").replace(/\[(\d)\]/g,"$1 yudum");
 const up=s=>s.charAt(0).toLocaleUpperCase("tr")+s.slice(1);
