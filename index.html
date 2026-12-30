@@ -61,6 +61,13 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
 .home .art svg{max-height:66vh}
 .home h1{font-size:clamp(52px,min(9vw,17vh),170px);line-height:1}
 .home p{font-size:clamp(18px,1.7vw,32px);margin-top:14px}
+.demo{display:grid;align-items:center;padding:clamp(14px,2vw,36px) max(16px,calc(50vw - 600px))}
+.demo .card .big{min-height:3.3em}
+.demo .on{background:var(--gold);color:var(--ink)}
+.stars{list-style:none;margin:0;padding:0;max-height:46vh;overflow-y:auto}
+.stars li{display:flex;gap:14px;align-items:center;justify-content:space-between;border-bottom:1px solid #ead7db;padding:6px 4px}
+.stars small{color:#80505a}
+.demo textarea{width:100%;height:110px;border:2px solid var(--ink);border-radius:10px;padding:8px}
 .menu{display:grid;gap:14px;max-width:560px;margin-top:clamp(20px,4vh,44px)}
 .menu button{min-height:clamp(58px,9vh,96px);font-size:clamp(22px,2.1vw,40px);border-radius:18px;background:var(--deep);display:flex;justify-content:space-between;align-items:center;padding:8px 28px}
 .menu [data-main]{background:var(--gold);color:var(--ink)}
@@ -1052,15 +1059,76 @@ function pick(f=()=>true){
  const a=G.ppl.filter(f),m=Math.min(...a.map(p=>p.c)),p=mix(a.filter(p=>p.c===m))[0];p.c++;return p;
 }
 const ROUNDS=150;
-function deal(k){
+/* ---------- Yıldızlı kartlar ----------
+   Demo turunda yıldızlanan kartlar tarayıcıda saklanır. Oyun başlarken her birine bir el ayrılır (G.sr),
+   o yüzden her oyunda kesin çıkarlar. Ayarlar'da kapalı türler ve çiftsiz kadroda Çift testi atlanır. */
+const STARS=[]; // herkeste baştan yıldızlı olacak kartlar, "tür|kart metni"
+const ALL=[...Object.keys(CARDS).flatMap(k=>[...new Set(CARDS[k])].map(x=>[k,x])),...LUCK.map(l=>["talih",l.x])],keyOf=([k,x])=>k+"|"+x;
+const IX=new Map(ALL.map((a,i)=>[keyOf(a),i])),SKEY="flick-yildiz";
+let demo=false,D={s:[...STARS],o:[],i:0,l:false};
+const saveD=()=>{try{localStorage.setItem(SKEY,JSON.stringify(D))}catch{}};
+function loadD(d){
+ if(!d)try{d=JSON.parse(localStorage.getItem(SKEY))}catch{}
+ if(d?.s)D={...D,...d};
+ const seen=D.o.slice(0,D.i).filter(k=>IX.has(k)),rest=D.o.slice(D.i).filter(k=>IX.has(k));
+ D.o=[...seen,...rest,...mix([...IX.keys()].filter(k=>!D.o.includes(k)))];D.i=seen.length;
+ D.s=D.s.filter(k=>IX.has(k));
+}
+// n eli, verilen eller arasına eşit aralıklarla dağıtır; hiçbiri çakışmaz
+const spread=(n,F)=>Array.from({length:n},(_,j)=>{const a=Math.floor(j*F.length/n),b=Math.floor((j+1)*F.length/n);return F[a+R(b-a)]});
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+function plan(){
+ const J=wt("zar5");
+ if(G.jk?.length!==J){G.jk=spread(J,range(2,ROUNDS));G.sg=null} // jokerin çıkacağı eller
+ const on=D.s.map(k=>IX.get(k)).filter(i=>{const k=ALL[i][0];return k!=="zar5"&&wt(k)&&(k!=="cift"||pairs().length)}),sg=on.join();
+ if(G.sg===sg)return;
+ G.sg=sg;G.sh||=[];G.sr={};
+ const todo=on.filter(i=>!G.sh.includes(i)),free=range(Math.max(2,G.round),ROUNDS).filter(r=>!G.jk.includes(r)),at=spread(Math.min(todo.length,free.length),free);
+ let a=mix(todo);const T=i=>base(ALL[i][0]);
+ for(let t=0;t<200&&at.some((r,j)=>j&&r===at[j-1]+1&&T(a[j])===T(a[j-1]));t++)a=mix(todo);
+ at.forEach((r,j)=>G.sr[r]=a[j]);
+}
+function starNow(){ // bu ele ayrılmış yıldızlı kart
+ const i=G.sr[G.round];if(i==null)return;
+ delete G.sr[G.round];
+ const e=ALL[i][0]==="talih"&&LUCK.find(l=>l.x===ALL[i][1]).e,o=order();
+ if(e==="steal"&&score(o[0])===score(o.at(-1))||e==="af"&&!G.rules.length){ // şu an anlamsız, sonraki boş ele kalır
+  const r=range(G.round+1,ROUNDS).find(r=>G.sr[r]==null&&!G.jk.includes(r));
+  if(r){G.sr[r]=i;return}
+ }
+ G.sh.push(i);
+ const j=G.cats.lastIndexOf(ALL[i][0]);if(j>=0)G.cats.splice(j,1); // türün sıklığı artmasın
+ return i;
+}
+const plain=t=>fill(t.replaceAll("{r}","Her takımdan bir kişi").replaceAll("{a}","1. oyuncu").replaceAll("{b}","2. oyuncu").replaceAll("{p}","Oyuncu").replaceAll("{t}","o takım"),{});
+function demopage(){
+ const n=D.s.length,out='<textarea id="dout" hidden readonly aria-label="Yıldızlı kartlar"></textarea>';
+ let h;
+ if(D.l||D.i>=D.o.length){
+  h=`<h2>${D.i>=D.o.length?"Bütün kartları gördünüz":"Yıldızlı kartlar"}</h2>${n?`<p class="how">${n} kart her oyunda kesin çıkacak.</p><ul class="stars">${D.s.map(k=>{const[t,x]=ALL[IX.get(k)];return`<li><span><small>${CATS[t].n}</small><br>${plain(x.split("|")[0])}</span><button data-act="dun" data-v="${esc(k)}" class="ghost">Kaldır</button></li>`}).join("")}</ul>`:'<p class="how">Henüz yıldızlı kart yok.</p>'}
+  <div class="row">${D.i<D.o.length?btn("dlist","Kartlara dön","",{main:1}):btn("home","Ana sayfa","",{main:1})+btn("dprev","Önceki","o",{c:"ghost"})+btn("dagain","Baştan göster","b",{c:"ghost"})}${n?btn("dcopy","Yıldızları kopyala","k",{c:"ghost"}):""}</div>${out}`;
+ }else{
+  const k=D.o[D.i],[t,x]=ALL[IX.get(k)],on=D.s.includes(k),s=x.split("|")[0];
+  const how=t==="zar5"?"1 ve 3: İstediğin bir kişiye içir. 2 ve 4: Kendin iç. 5: Sen hariç kendi takımın içsin. 6: İstediğin bir takıma içir.":CATS[t].h?plain(CATS[t].h):"";
+  h=`<h2>${CATS[t].n}</h2><p class="big"${s.length>95?' style="font-size:clamp(22px,min(2.5vw,4.3vh),48px)"':""}>${plain(s)}</p>${how?`<p class="how">${how}</p>`:""}${wt(t)?"":'<p class="how"><b>Bu tür Ayarlar\'da kapalı, yıldızlasanız da çıkmaz.</b></p>'}
+  <div class="row">${btn("dstar",on?"★ Yıldızlı, kaldır":"☆ Yıldızla","y",{c:on?"on":""})}${btn("dnext",on?"Sıradaki":"Geç","",{main:1})}${D.i?btn("dprev","Önceki","o",{c:"ghost"}):""}${n?btn("dlist","Yıldızlılar: "+n,"l",{c:"ghost"}):""}</div>`;
+ }
+ $("#main").innerHTML=`<section class="demo"><div class="card">${h}</div></section>`;
+}
+function deal(k,want){
  if(!G.decks[k]?.length){
   let a=k==="kelime"?WORDS:k==="rules"?RULES:CARDS[k];
   if(k==="itiraf"||k==="kim"||k==="hic")a=a.concat(own()[k]);
   G.decks[k]=mix(a);
  }
  // kopyası olan kartlar aynı türde arka arkaya gelmesin
- const D=G.decks[k],L=G.lc||={},b=Math.max(0,D.findIndex(x=>x!==L[k]));
- return L[k]=D.splice(b,1)[0];
+ const K=G.decks[k],L=G.lc||={};
+ if(want){const i=K.indexOf(want);if(i>=0)K.splice(i,1);return L[k]=want}
+ const soon=new Set(Object.values(G.sr||{})),later=x=>soon.has(IX.get(k+"|"+x)); // eli ayrılmış yıldızlı kart sırasını bekler
+ let b=K.findIndex(x=>x!==L[k]&&!later(x));if(b<0)b=Math.max(0,K.findIndex(x=>x!==L[k]));
+ const x=K.splice(b,1)[0];
+ if(later(x)){const i=IX.get(k+"|"+x);for(const r in G.sr)if(G.sr[r]===i)delete G.sr[r];G.sh.push(i)}
+ return L[k]=x;
 }
 function own(){
  const o={itiraf:[],kim:[],hic:[]};
@@ -1070,8 +1138,6 @@ function own(){
 }
 const BASE={bakd:"duello",bakt:"takim"},base=k=>BASE[k]||k; // ayrı ayarlanan ama bu tür gibi oynanan kartlar
 function nextCat(){
- const J=wt("zar5");
- if(G.jk?.length!==J)G.jk=Array.from({length:J},(_,i)=>2+Math.floor((i+Math.random())/J*(ROUNDS-1))); // jokerin çıkacağı eller
  if(G.jk.includes(G.round))return "zar5";
  if(!G.cats.length){
   // her tür desteye eşit aralıklarla dağılır, aynı tür üst üste gelmez
@@ -1082,7 +1148,9 @@ function nextCat(){
   G.cats=a;
  }
  if(G.round===1&&wt("hic")&&G.cats.at(-1)!=="hic")return "hic"; // gece, bir Ben hiç ile açılır
- return G.cats.pop();
+ const nx=G.sr[G.round+1],no=[G.lk,nx!=null?base(ALL[nx][0]):""];
+ let j=G.cats.findLastIndex(k=>!no.includes(base(k)));if(j<0)j=G.cats.length-1;
+ return G.cats.splice(j,1)[0];
 }
 const wt=k=>G.wt[k]??CATS[k].w; // türün ağırlığı: ayarlardan ya da varsayılan
 const pairs=()=>G.ppl.filter(p=>p.m&&p.n<p.m&&who(p.m));
@@ -1094,16 +1162,17 @@ function draw(){
  G.rules=G.rules.filter(r=>r.u>=G.round);
  const c={d:G.dbl};G.dbl=false;
  {
-  const o=nextCat(),k=c.k=base(o);if(o!==k)c.o=o;
+  plan();const st=starNow(),want=st!=null?ALL[st][1]:null,o=want?ALL[st][0]:nextCat(),k=c.k=base(o);if(o!==k)c.o=o;G.lk=k;
   if(k==="talih"){
    const o=order(),l=LUCK.filter(e=>e.e==="steal"?score(o[0])>score(o.at(-1)):e.e==="af"?G.rules.length:true);
-   Object.assign(c,l[R(l.length)]);
+   const wait=new Set(Object.values(G.sr).map(i=>ALL[i][1])),f=l.filter(e=>!wait.has(e.x)),m=f.length?f:l;
+   Object.assign(c,want?LUCK.find(e=>e.x===want):m[R(m.length)]);
    if(c.e==="last")c.t=o.at(-1);
    if(c.e==="swap"){const a=pick();c.a=a.n;c.b=pick(p=>p.t!==a.t).n}
   }else if(k==="kelime"){
    const p=pick();c.p=p.n;c.t=p.t;c.f=pick(q=>q.t===p.t&&q!==p).n;c.q=0;c.st=0;
   }else{
-   [c.x,c.s]=deal(o).split("|");if(c.s==="kr")c.sw={i:0,t:[]};else if(/^[a-z]/.test(c.s||"")){const[m,n]=c.s.split(":");c.z={m,n:+n||1}}
+   [c.x,c.s]=deal(o,want).split("|");if(c.s==="kr")c.sw={i:0,t:[]};else if(/^[a-z]/.test(c.s||"")){const[m,n]=c.s.split(":");c.z={m,n:+n||1}}
    c.s=+c.s||0;
    if(k==="duello"||k==="ikili"){
     const a=pick(),b=pick(p=>p.t!==a.t);c.a=a.n;c.b=b.n;
@@ -1248,15 +1317,15 @@ const btn=(act,txt,k="",o={})=>`<button data-act="${act}"${o.v!=null?` data-v="$
 const spk=()=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="currentColor"/>${mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
 function render(){
  G.rules=G.rules.slice(-3);save();
- $("#top").innerHTML=`<b>Flick Shot</b>`+(!home&&G.v==="game"&&G.round?`<span class="rd">El ${G.round}/${ROUNDS}</span>`:"")+(home?"":btn("home","Ana sayfa"))+(!home&&G.v==="game"?btn("undo","Geri al")+btn("roster","Kadro")+btn("report","Karne"):"")+btn("set","Ayarlar")+(home?"":btn("help","Nasıl oynanır"))+btn("full","Tam ekran")+`<button data-act="mute" id="mute" class="icon" aria-label="${mute?"Sesi aç":"Sesi kapat"}" aria-pressed="${mute}">${spk()}</button>`;
- home?homepage():G.v==="setup"?setup():game();
+ $("#top").innerHTML=`<b>Flick Shot</b>`+(!home&&G.v==="game"&&G.round?`<span class="rd">El ${G.round}/${ROUNDS}</span>`:"")+(home&&demo&&D.i<D.o.length?`<span class="rd">Kart ${D.i+1}/${D.o.length}</span>`:"")+(home&&!demo?"":btn("home","Ana sayfa"))+(!home&&G.v==="game"?btn("undo","Geri al")+btn("roster","Kadro")+btn("report","Karne"):"")+btn("set","Ayarlar")+(home?"":btn("help","Nasıl oynanır"))+btn("full","Tam ekran")+`<button data-act="mute" id="mute" class="icon" aria-label="${mute?"Sesi aç":"Sesi kapat"}" aria-pressed="${mute}">${spk()}</button>`;
+ home?demo?demopage():homepage():G.v==="setup"?setup():game();
  overlay();
 }
 const ovOn=()=>G.ov.length>0&&(!home||["help","set","new"].includes(G.ov[0].k)); // ana sayfada oyunun bekleyen bildirimleri görünmez
 function homepage(){
  const g=G.started;
  $("#main").innerHTML=`<section class="home"><div class="art">${glasses(col(0),col(1))}</div><div><h1>Flick Shot</h1><p>Takım kurun, kapışın, kaybeden içsin.</p><div class="menu">
- ${g?btn("resume","Devam Et","",{main:1})+btn("new","Yeni Oyun","y"):btn("new","Yeni Oyun","",{main:1})+'<button disabled>Devam Et</button>'}${btn("help","Nasıl Oynanır?","n")}</div></div></section>`;
+ ${g?btn("resume","Devam Et","",{main:1})+btn("new","Yeni Oyun","y"):btn("new","Yeni Oyun","",{main:1})+'<button disabled>Devam Et</button>'}${btn("demo",D.s.length?`Demo Turu <small>★ ${D.s.length}</small>`:"Demo Turu","d")}${btn("help","Nasıl Oynanır?","n")}</div></div></section>`;
 }
 function setup(){
  $("#main").innerHTML=`<div class="setup"><section class="poster"><h1>${G.started?"Kadroyu güncelle":"Bardaklar dolu, takımları kurun"}</h1>
@@ -1372,7 +1441,16 @@ function settle(){ // yarıda kesilen süreli anları başa al
  left=c?.s||30;
 }
 const A={
- home(){settle();home=true;render()},
+ home(){settle();home=true;demo=false;D.l=false;render()},
+ demo(){demo=true;D.l=false;render()},
+ dnext(){D.i++;saveD();render()},
+ dprev(){D.i=Math.max(0,D.i-1);D.l=false;saveD();render()},
+ dstar(){const k=D.o[D.i],on=D.s.includes(k);if(on)D.s=D.s.filter(x=>x!==k);else{D.s.push(k);D.i++;beep(780)}saveD();render()},
+ dun(k){const y=$(".stars").scrollTop;D.s=D.s.filter(x=>x!==k);saveD();render();const e=$(".stars");if(e)e.scrollTop=y},
+ dlist(){D.l=!D.l;render()},
+ dagain(){D.i=0;D.o=mix(D.o);saveD();render()},
+ async dcopy(){const t="YILDIZLI KARTLAR\n"+D.s.map(k=>{const[c,x]=ALL[IX.get(k)];return`- ${CATS[c].n}: ${x.split("|")[0]}`}).join("\n"),b=$('[data-act="dcopy"]');
+  try{await navigator.clipboard.writeText(t);b.textContent="Kopyalandı"}catch{const o=$("#dout");o.hidden=false;o.value=t;o.select();b.textContent="Metni kopyalayın"}},
  resume(){home=false;if(G.v==="setup"&&ready())G.v="game";render()},
  new(){if(G.started){G.ov.unshift({k:"new"});render()}else A.fresh()},
  fresh(){
@@ -1381,7 +1459,7 @@ const A={
   hist=[];home=false;render();$("#who").focus();
  },
  clear(){G.ppl=[];G.done=false;save();prev();$("#who").focus()},
- start(){if(!ready())return;G.v="game";if(!G.started){G.teams=newTeams();G.started=true}G.decks={};G.cats=[];G.jk=null;hist=[];G.names=G.names.map((n,i)=>n.trim()||TN[i]);render()},
+ start(){if(!ready())return;G.v="game";if(!G.started){G.teams=newTeams();G.started=true}G.decks={};G.cats=[];G.jk=G.sg=null;G.sh=[];hist=[];G.names=G.names.map((n,i)=>n.trim()||TN[i]);render()},
  divide(){if(G.ppl.length<G.nt*2)return;G.done=true;assign(G.ppl,true);save();prev();$("#go").scrollIntoView({block:"nearest"})},
  nt(v){G.nt=+v;if(G.done){if(G.ppl.length<G.nt*2&&!G.started)G.done=false;else assign(G.ppl,!G.started)}save();prev();$(`#nts [data-v="${v}"]`).focus()},
  drop(v){
@@ -1475,7 +1553,7 @@ const A={
  help(){if(tm)stop();G.ov.unshift({k:"help"});render()},
  end(){G.ov.unshift({k:"report",end:1});render()},
  report(){if(tm)stop();G.ov.unshift({k:"report"});render()},
- again(){G.ov.shift();push();G.teams=newTeams();G.round=0;G.rules=[];G.decks={};G.cats=[];G.jk=null;G.cur=null;G.last="";G.dbl=false;G.ppl.forEach(p=>p.c=p.w=p.s=p.f=p.k=0);render()},
+ again(){G.ov.shift();push();G.teams=newTeams();G.round=0;G.rules=[];G.decks={};G.cats=[];G.jk=G.sg=null;G.sh=[];G.cur=null;G.last="";G.dbl=false;G.ppl.forEach(p=>p.c=p.w=p.s=p.f=p.k=0);render()},
  undo(){if(!hist.length)return;stop();const{wt:w,sp}=G;G=JSON.parse(hist.pop());G.wt=w;if(G.sp!==sp){G.sp=sp;respan()}settle();render()},
  mute(){mute=!mute;const b=$("#mute");b.innerHTML=spk();b.setAttribute("aria-label",mute?"Sesi aç":"Sesi kapat");b.setAttribute("aria-pressed",mute)},
  full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})}
@@ -1513,16 +1591,16 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==24){G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=24} // kartlar değişince eski desteler atılır
+ if(G.dv!==24){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=24} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;
  G.ov=G.ov.filter(o=>!["help","set","report","new"].includes(o.k));
  if(d?.G)home=!!d.home;
- settle();render();
+ loadD(d?.D);settle();render();
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({G,home}));
+hot?.snapshot?.(()=>({G,home,D}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
