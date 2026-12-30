@@ -1137,7 +1137,7 @@ const MOVED={["bakd|Taş kağıt makası kazanan yukarı, aşağı, sağa ya da 
 function loadD(d){
  if(!d)try{d=JSON.parse(localStorage.getItem(SKEY))}catch{}
  if(d?.s)D={...D,...d,v:STARV,s:d.v===STARV?d.s:[...new Set([...d.s,...STARS])]};
- for(const f of["s","o","x"])D[f]=D[f].map(k=>MOVED[k]||k);
+ for(const f of["s","o","x"])D[f]=[...new Set(D[f].map(k=>MOVED[k]||k))];
  const seen=D.o.slice(0,D.i).filter(k=>IX.has(k)),rest=D.o.slice(D.i).filter(k=>IX.has(k));
  D.o=[...seen,...rest,...mix([...IX.keys()].filter(k=>!D.o.includes(k)))];D.i=seen.length;
  D.x=D.x.filter(k=>IX.has(k));D.s=D.s.filter(k=>IX.has(k)&&!D.x.includes(k));
