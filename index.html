@@ -64,9 +64,16 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
 .demo{display:grid;align-items:center;padding:clamp(14px,2vw,36px) max(16px,calc(50vw - 600px))}
 .demo .card .big{min-height:3.3em}
 .demo .on{background:var(--gold);color:var(--ink)}
-.stars{list-style:none;margin:0;padding:0;max-height:46vh;overflow-y:auto}
-.stars li{display:flex;gap:14px;align-items:center;justify-content:space-between;border-bottom:1px solid #ead7db;padding:6px 4px}
-.stars small{color:#80505a}
+.stars{height:46vh;overflow-y:auto;border-block:1px solid #ead7db}
+.stars h3{position:sticky;top:0;background:var(--paper);color:var(--red);padding:12px 4px 6px;font-size:22px}
+.stars button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:none;color:var(--ink);font-weight:500;border-radius:0;border-bottom:1px solid #ead7db;padding:8px 4px}
+.stars button i{font-style:normal;font-size:26px;line-height:1;color:#80505a}
+.stars button[aria-pressed=true]{background:#fff3c4;font-weight:700}
+.stars button[aria-pressed=true] i{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:4px 12px;background:#f3e3e6;color:var(--ink);font-size:16px}
+.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+.demo .card:has(.stars){padding-block:22px;gap:12px}
 .demo textarea{width:100%;height:110px;border:2px solid var(--ink);border-radius:10px;padding:8px}
 .menu{display:grid;gap:14px;max-width:560px;margin-top:clamp(20px,4vh,44px)}
 .menu button{min-height:clamp(58px,9vh,96px);font-size:clamp(22px,2.1vw,40px);border-radius:18px;background:var(--deep);display:flex;justify-content:space-between;align-items:center;padding:8px 28px}
@@ -1100,7 +1107,7 @@ const STARV=1,STARS=[
 "meydan|{p}, 10 saniyede 3 bahane söyle: Neden geç kaldın?|10"];
 const ALL=[...Object.keys(CARDS).flatMap(k=>[...new Set(CARDS[k])].map(x=>[k,x])),...LUCK.map(l=>["talih",l.x])],keyOf=([k,x])=>k+"|"+x;
 const IX=new Map(ALL.map((a,i)=>[keyOf(a),i])),SKEY="flick-yildiz";
-let demo=false,D={v:STARV,s:[...STARS],o:[],i:0,l:false};
+let demo=false,df="",D={v:STARV,s:[...STARS],o:[],i:0,l:false};
 const saveD=()=>{try{localStorage.setItem(SKEY,JSON.stringify(D))}catch{}};
 function loadD(d){
  if(!d)try{d=JSON.parse(localStorage.getItem(SKEY))}catch{}
@@ -1140,13 +1147,18 @@ function demopage(){
  const n=D.s.length,out='<textarea id="dout" hidden readonly aria-label="Yıldızlı kartlar"></textarea>';
  let h;
  if(D.l||D.i>=D.o.length){
-  h=`<h2>${D.i>=D.o.length?"Bütün kartları gördünüz":"Yıldızlı kartlar"}</h2>${n?`<p class="how">${n} kart her oyunda kesin çıkacak.</p><ul class="stars">${D.s.map(k=>{const[t,x]=ALL[IX.get(k)];return`<li><span><small>${CATS[t].n}</small><br>${plain(x.split("|")[0])}</span><button data-act="dun" data-v="${esc(k)}" class="ghost">Kaldır</button></li>`}).join("")}</ul>`:'<p class="how">Henüz yıldızlı kart yok.</p>'}
-  <div class="row">${D.i<D.o.length?btn("dlist","Kartlara dön","",{main:1}):btn("home","Ana sayfa","",{main:1})+btn("dprev","Önceki","o",{c:"ghost"})+btn("dagain","Baştan göster","b",{c:"ghost"})}${n?btn("dcopy","Yıldızları kopyala","k",{c:"ghost"}):""}</div>${out}`;
+  const has=k=>D.s.includes(k),ks=Object.keys(CATS).filter(k=>ALL.some(a=>a[0]===k)),of=t=>ALL.filter(a=>a[0]===t);
+  const chip=(v,t)=>`<button data-act="dfilter" data-v="${v}" aria-pressed="${df===v}">${t}</button>`;
+  const list=ks.filter(t=>!df||df==="*"||df===t).map(t=>{const a=of(t),show=df==="*"?a.filter(c=>has(keyOf(c))):a;
+   return show.length?`<h3>${CATS[t].n}: ${a.filter(c=>has(keyOf(c))).length}/${a.length} yıldızlı</h3>${show.map(c=>{const on=has(keyOf(c));return`<button data-act="dtog" data-v="${IX.get(keyOf(c))}" aria-pressed="${on}"><i aria-hidden="true">${on?"★":"☆"}</i><span>${plain(c[1].split("|")[0])}</span></button>`}).join("")}`:""}).join("");
+  h=`<h2>Tüm kartlar: ${ALL.length} kart, ${n} yıldızlı</h2><div class="chips">${chip("","Hepsi "+ALL.length)}${chip("*","★ "+n)}${ks.map(t=>chip(t,CATS[t].n+" "+of(t).length)).join("")}</div>
+  <div class="stars">${list||'<p class="how">Henüz yıldızlı kart yok.</p>'}</div>
+  <div class="row">${D.i<D.o.length?btn("dlist","Tek tek göster","",{main:1}):btn("home","Ana sayfa","",{main:1})+btn("dagain","Baştan tek tek göster","b",{c:"ghost"})}${n?btn("dcopy","Yıldızları kopyala","k",{c:"ghost"}):""}</div>${out}`;
  }else{
   const k=D.o[D.i],[t,x]=ALL[IX.get(k)],on=D.s.includes(k),s=x.split("|")[0];
   const how=t==="zar5"?"1 ve 3: İstediğin bir kişiye içir. 2 ve 4: Kendin iç. 5: Sen hariç kendi takımın içsin. 6: İstediğin bir takıma içir.":CATS[t].h?plain(CATS[t].h):"";
   h=`<h2>${CATS[t].n}</h2><p class="big"${s.length>95?' style="font-size:clamp(22px,min(2.5vw,4.3vh),48px)"':""}>${plain(s)}</p>${how?`<p class="how">${how}</p>`:""}${wt(t)?"":'<p class="how"><b>Bu tür Ayarlar\'da kapalı, yıldızlasanız da çıkmaz.</b></p>'}
-  <div class="row">${btn("dstar",on?"★ Yıldızlı, kaldır":"☆ Yıldızla","y",{c:on?"on":""})}${btn("dnext",on?"Sıradaki":"Geç","",{main:1})}${D.i?btn("dprev","Önceki","o",{c:"ghost"}):""}${n?btn("dlist","Yıldızlılar: "+n,"l",{c:"ghost"}):""}</div>`;
+  <div class="row">${btn("dstar",on?"★ Yıldızlı, kaldır":"☆ Yıldızla","y",{c:on?"on":""})}${btn("dnext",on?"Sıradaki":"Geç","",{main:1})}${D.i?btn("dprev","Önceki","o",{c:"ghost"}):""}${btn("dlist","Tüm kartlar","t",{c:"ghost"})}</div>`;
  }
  $("#main").innerHTML=`<section class="demo"><div class="card">${h}</div></section>`;
 }
@@ -1481,7 +1493,8 @@ const A={
  dnext(){D.i++;saveD();render()},
  dprev(){D.i=Math.max(0,D.i-1);D.l=false;saveD();render()},
  dstar(){const k=D.o[D.i],on=D.s.includes(k);if(on)D.s=D.s.filter(x=>x!==k);else{D.s.push(k);D.i++;beep(780)}saveD();render()},
- dun(k){const y=$(".stars").scrollTop;D.s=D.s.filter(x=>x!==k);saveD();render();const e=$(".stars");if(e)e.scrollTop=y},
+ dtog(i){const k=keyOf(ALL[i]),y=$(".stars").scrollTop;D.s=D.s.includes(k)?D.s.filter(x=>x!==k):[...D.s,k];saveD();render();$(".stars").scrollTop=y;$(`.stars [data-v="${i}"]`)?.focus({preventScroll:true})},
+ dfilter(v){df=v;render();$(`.chips [data-v="${v}"]`).focus()},
  dlist(){D.l=!D.l;render()},
  dagain(){D.i=0;D.o=mix(D.o);saveD();render()},
  async dcopy(){const t="YILDIZLI KARTLAR\n"+D.s.map(k=>{const[c,x]=ALL[IX.get(k)];return`- ${CATS[c].n}: ${x.split("|")[0]}`}).join("\n"),b=$('[data-act="dcopy"]');
