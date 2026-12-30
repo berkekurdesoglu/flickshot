@@ -158,6 +158,28 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
  .rules{flex-wrap:nowrap;font-size:clamp(14.5px,1.06vw,22px);line-height:1.25}.rules p{flex:0 1 auto;min-width:0;padding-block:3px}.rules button{min-height:30px;font-size:20px}
  .stage{padding-block:clamp(10px,2vh,36px);row-gap:12px}
 }
+/* joker çarkı */
+.whl{flex:none;width:min(38vw,50vh);height:auto;overflow:visible}.stage:has(.rules) .whl{width:min(38vw,44vh)}
+.whl text{font-weight:800;fill:var(--ink)}
+.wr{transform:rotate(var(--to))}.whl.go .wr{animation:wspin 5.2s cubic-bezier(.12,.7,.1,1)}
+@keyframes wspin{from{transform:rotate(0deg)}}
+/* joker gelişi */
+#jk{position:fixed;inset:0;z-index:9;overflow:hidden;display:grid;place-items:center;background:#2b0a12;color:var(--ink);cursor:pointer;animation:jout .4s 5.2s both}
+#jk>*{grid-area:1/1}
+.ry{position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;background:radial-gradient(circle,#fff6cf 0 8%,#fff6cf00 26%),repeating-conic-gradient(var(--gold) 0 10deg,#ffb52e 10deg 20deg);animation:jgrow .45s 1.2s cubic-bezier(.2,.8,.3,1) backwards,jspin 26s linear infinite}
+.jc{width:min(24vw,34vh);aspect-ratio:5/7;border-radius:26px;display:grid;place-items:center;background:var(--red);border:10px solid var(--gold);color:var(--gold);font:400 min(15vw,22vh)/1 "Paytone One","Arial Black",sans-serif;box-shadow:0 0 90px var(--gold);opacity:0;animation:jcard 1.25s linear}
+.jm{position:relative;display:grid;justify-items:center;gap:clamp(12px,3vh,40px);text-align:center;animation:jshake .5s 1.25s}
+.jw{font:400 clamp(70px,min(22vw,44vh),460px)/1 "Paytone One","Arial Black",sans-serif;color:var(--red);-webkit-text-stroke:.09em #fff;paint-order:stroke fill;filter:drop-shadow(0 .05em 0 var(--deep))}
+.jw span{display:inline-block;animation:jpop .5s calc(1.25s + var(--i)*.09s) cubic-bezier(.3,1.7,.5,1) backwards}
+.jd{display:flex;gap:clamp(10px,1.6vw,30px)}.jd svg{width:clamp(44px,min(7vw,12vh),130px);animation:jdice .6s calc(2.1s + var(--i)*.1s) cubic-bezier(.3,1.4,.5,1) backwards}
+.js{font-size:clamp(22px,min(3vw,5.4vh),60px);font-weight:800;animation:jup .4s 2.7s backwards}
+.jb{position:absolute;left:50%;top:50%}.jb i{position:absolute;width:clamp(10px,1.3vw,24px);aspect-ratio:1.7;border-radius:3px;opacity:0;animation:jbit 2.6s 1.25s cubic-bezier(.1,.7,.4,1)}
+.jf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:jflash .55s 1.2s}
+@keyframes jout{to{opacity:0}}@keyframes jgrow{from{scale:0}}@keyframes jspin{to{rotate:360deg}}@keyframes jflash{from{opacity:1}}
+@keyframes jcard{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(.8)}30%{transform:scale(.85) rotate(-3deg)}42%{transform:scale(.9) rotate(4deg)}53%{transform:scale(.95) rotate(-5deg)}63%{transform:scale(1) rotate(6deg)}72%{transform:scale(1.05) rotate(-7deg)}80%{transform:scale(1.1) rotate(8deg)}88%{transform:scale(1.18) rotate(-9deg)}95%{opacity:1;transform:scale(1.3) rotate(9deg)}100%{opacity:0;transform:scale(2)}}
+@keyframes jpop{from{opacity:0;transform:translateY(-60vh) scale(2.2)}}@keyframes jdice{from{opacity:0;transform:translateY(60vh) rotate(-540deg)}}@keyframes jup{from{opacity:0;transform:translateY(40px)}}
+@keyframes jbit{0%{opacity:1;transform:scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 25vh)) rotate(var(--r))}}
+@keyframes jshake{20%{transform:translate(-14px,10px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(6px,5px)}}
 @media(max-width:860px){
  .setup,.stage,.home{grid-template-columns:minmax(0,1fr)}
  .home{align-content:center}
@@ -244,7 +266,6 @@ takim:[
 "{r}: Doğum günü bugüne en yakın olan kazanır.",
 "{r}: Üstünde en çok siyah olan kazanır.",
 "Parmak güreşi turnuvası. İki el alan turu geçer.|tur:2",
-"Tek mi çift mi turnuvası. Biri tek, biri çift der, aynı anda parmak gösterin. İki el alan turu geçer.|tur:2",
 "Göz göze bakma turnuvası. İlk gülen elenir.|tur:1",
 "{r}: Sırayla içinde \"aşk\" geçen bir şarkı söyleyin. Takılan elenir, sona kalan kazanır."],
 kim:[
@@ -356,13 +377,12 @@ const LUCK=[
 {x:"Transfer: {a} ile {b} takım değiştirir. Yeni takımınız sizi alkışla karşılar.",e:"swap"},
 
 
-{x:"Müzikli sandalye, müziksiz: Herkes yer değiştirir. Ayakta en son kalanın takımı [1] içer."},
 {x:"Af çıktı: Yürürlükteki bütün kurallar kalkar.",e:"af"},
-{x:"Üstünde kırmızı olan herkes [1] dağıtır. Olmayanlar [1] içer."}];
+{x:"Üstünde kırmızı olan herkes [1] dağıtır."}];
 
-// 5 puanda bir kural koyan kişiye beşi sunulur, {p} odur. Sonda |5 varsa kural 5 el sürer.
+// 5 puanda bir kural koyan kişiye beşi sunulur, {p} odur. Sonda |10 varsa kural 10 el sürer.
 const RULES=[
-"5 el boyunca herkes içkisini sağındakiyle değiştirir.|5",
+"10 el boyunca herkes içkisini sağındakiyle değiştirir.|10",
 "Kimse \"içmek\" kelimesini kullanamaz.",
 "Kimse kimseye adıyla seslenemez.",
 "Her cümlenin sonuna \"efendim\" eklenir.",
@@ -995,8 +1015,8 @@ kelime:{n:"Sırtını dön",w:5},
 cumle:{n:"Cümle kurmaca",w:1,h:"Herkes oynar. Unutan, karıştıran ya da duraksayan patlar, bütün takımı [1] içer. Kim patladı, hangi takımdan?"},
 yazi:{n:"Yazı tura",w:1},
 zar:{n:"Zar",w:2},
-bakd:{n:"Bire bir O Tarafa Bak",w:1},
-bakt:{n:"Takım yarışı O Tarafa Bak",w:1},
+bakd:{n:"Bire bir O Tarafa Bak",w:1,h:"Her turu kaybeden [1] içer. Sonunda kaybedenin takımı da [1] içer, kazananın takımı bir puan alır."},
+bakt:{n:"Takım yarışı O Tarafa Bak",w:1,h:"Her maçı kaybeden [1] içer. Finali kaybedenin takımı da [1] içer, kazananın takımı bir puan alır."},
 zar5:{n:"Joker: 5 zar",w:1}, // nadir: ağırlığı, bir oyunda tam kaç kez çıkacağıdır
 temsil:{n:"Temsilciler",w:2},
 tuzak:{n:"Tuzak!",w:1},
@@ -1012,7 +1032,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j]
 const KEY="tokustur-1",OLD="cinko-gecesi-1";
 let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
 const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
-const blank=()=>({ep:EP,dv:26,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const blank=()=>({ep:EP,dv:27,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
 const RP=5; // kaç puanda bir kural hakkı
 const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -1100,7 +1120,7 @@ const STARV=1,STARS=[
 "takim|{r}: Sırayla içinde \"aşk\" geçen bir şarkı söyleyin. Takılan elenir, sona kalan kazanır.",
 "kim|Kim kıyamet kopsa ilk hafta lider olur?",
 "duello|Sırayla 1, 2 ya da 3 sayı ilerleyerek 21'e sayın. 21 diyen kaybeder.",
-"talih|Üstünde kırmızı olan herkes [1] dağıtır. Olmayanlar [1] içer.",
+"talih|Üstünde kırmızı olan herkes [1] dağıtır.",
 "kim|Kim dedikoduyu \"kimseye söyleme\" diye başlatır?",
 "kim|Kim son bir yılda en çok değişti?",
 "cift|Yolu kim kaybettirir?",
@@ -1111,7 +1131,7 @@ const IX=new Map(ALL.map((a,i)=>[keyOf(a),i])),SKEY="flick-yildiz";
 let demo=false,df="",D={v:STARV,s:[...STARS],o:[],i:0,l:false};
 const saveD=()=>{try{localStorage.setItem(SKEY,JSON.stringify(D))}catch{}};
 // yazısı değişen kartların yıldızı kaybolmasın
-const MOVED={["bakd|Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"]:"bakd|O Tarafa Bak oynayın, {a} başlar. 3 olan kazanır.|skor:3",["bakt|Turnuva. Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1"]:"bakt|O Tarafa Bak turnuvası. Her maçta adı önce yazan başlar, ilk tutturan turu geçer.|tur:1"};
+const MOVED={["bakd|Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"]:"bakd|O Tarafa Bak oynayın, {a} başlar. 3 olan kazanır.|skor:3",["bakt|Turnuva. Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1"]:"bakt|O Tarafa Bak turnuvası. Her maçta adı önce yazan başlar, ilk tutturan turu geçer.|tur:1","talih|Üstünde kırmızı olan herkes [1] dağıtır. Olmayanlar [1] içer.":"talih|Üstünde kırmızı olan herkes [1] dağıtır."};
 function loadD(d){
  if(!d)try{d=JSON.parse(localStorage.getItem(SKEY))}catch{}
  if(d?.s)D={...D,...d,v:STARV,s:d.v===STARV?d.s:[...new Set([...d.s,...STARS])]};
@@ -1232,7 +1252,8 @@ function draw(){
    if(c.x.includes("{r}")||c.z?.m==="tur")c.reps=[...Array(G.nt).keys()].map(t=>pick(p=>p.t===t).n); // her takımdan rastgele bir temsilci
    if(k==="itiraf"||k==="cumle")c.p=pick().n;
    if(k==="meydan"){c.p=pick().n}
-   if(k==="yazi"||k==="zar5"){const p=pick();c.p=p.n;c.t=p.t;c.st=0}
+   if(k==="yazi"){const p=pick();c.p=p.n;c.t=p.t;c.st=0}
+   if(k==="zar5"){c.st=0;c.w=mix(G.ppl.map(p=>p.n))} // kişiyi çark seçer
    if(k==="kim")c.v=[];
    if(k==="cift"){const l=pairs(),i=mix(l).sort((x,y)=>x.c+who(x.m).c-y.c-who(y.m).c)[0];i.c++;who(i.m).c++;c.a=i.n;c.b=i.m}
    if(c.z?.m==="tur"){const o=mix([...Array(G.nt).keys()]);c.z.o=o;c.z.r=[];c.z.p=[0,0];c.z.s=[]}
@@ -1240,7 +1261,40 @@ function draw(){
   }
  }
  G.cur=c;drop=true;left=c.s||(c.k==="kelime"?30:0);
- tune([330,440,590]);render();
+ render();c.k==="zar5"?joker(c):tune([330,440,590]);
+}
+/* ---------- Joker gelişi: kart titrer, patlar, JOKER yazısı düşer. Tık ya da Boşluk geçer ---------- */
+let jt=null,js=null,j0=0;
+function jend(){clearTimeout(jt);$("#jk")?.remove();if(js){js.gain.setTargetAtTime(0,ac.currentTime,.06);js=null}}
+function joker(c){
+ jend();j0=performance.now();
+ const e=document.createElement("div");e.id="jk";e.setAttribute("role","alert");
+ const bits=Array.from({length:44},(_,i)=>{const a=Math.random()*6.283,d=35+Math.random()*50;return`<i style="--x:${(Math.cos(a)*d).toFixed(1)}vw;--y:${(Math.sin(a)*d).toFixed(1)}vh;--r:${R(900)-450}deg;background:${["var(--t0)","var(--t1)","var(--t2)","var(--t3)","#fff","var(--red)"][i%6]}"></i>`}).join("");
+ e.innerHTML=`<div class="ry"></div><div class="jb">${bits}</div><div class="jc" aria-hidden="true">?</div><div class="jm"><p class="jw" aria-label="Joker!">${[..."JOKER!"].map((l,i)=>`<span aria-hidden="true" style="--i:${i}">${l}</span>`).join("")}</p><div class="jd" aria-hidden="true">${pips([1,2,3,5,6])}</div><p class="js">Çok nadir kart! Şimdi çark dönecek.</p></div><div class="jf"></div>`;
+ e.querySelectorAll(".jd svg").forEach((s,i)=>s.style.setProperty("--i",i));
+ e.onclick=()=>{if(performance.now()-j0>700)jend()}; // çift basış animasyonu atlamasın
+ document.body.append(e);jt=setTimeout(jend,5600);jsound();
+}
+function jsound(){
+ if(mute)return;
+ try{
+  ac??=new AudioContext();ac.resume();
+  const t=ac.currentTime+.03,m=js=ac.createGain(),cp=ac.createDynamicsCompressor();m.gain.value=.55;m.connect(cp).connect(ac.destination);
+  const osc=(type,f,at,d,g,to)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t+at+d);v.gain.setValueAtTime(.0001,t+at);v.gain.exponentialRampToValueAtTime(g,t+at+.015);v.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(v).connect(m);o.start(t+at);o.stop(t+at+d+.05)};
+  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),x=buf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+  const noise=(at,d,type,f0,f1,a,b)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=buf;f.type=type;f.frequency.setValueAtTime(f0,t+at);f.frequency.exponentialRampToValueAtTime(f1,t+at+d);v.gain.setValueAtTime(a,t+at);v.gain.exponentialRampToValueAtTime(b,t+at+d);s.connect(f).connect(v).connect(m);s.start(t+at);s.stop(t+at+d)};
+  // gerilim: yükselen uğultu ve hızlanan vuruşlar
+  noise(0,1.2,"bandpass",300,5000,.01,.35);
+  const o=ac.createOscillator(),lp=ac.createBiquadFilter(),v=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(98,t);o.frequency.exponentialRampToValueAtTime(784,t+1.2);lp.type="lowpass";lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(4000,t+1.2);v.gain.setValueAtTime(.02,t);v.gain.exponentialRampToValueAtTime(.22,t+1.18);v.gain.linearRampToValueAtTime(0,t+1.22);o.connect(lp).connect(v).connect(m);o.start(t);o.stop(t+1.25);
+  for(let a=0,g=.2;a<1.12;a+=g,g=Math.max(.05,g*.84))osc("sine",150,a,.09,.35,60);
+  // patlama
+  osc("sine",130,1.22,1.1,.9,32);noise(1.22,1.6,"highpass",2500,6000,.45,.0005);
+  // zafer melodisi ve uzun akor
+  [[523,1.25],[659,1.4],[784,1.55],[1047,1.7],[784,1.95],[1047,2.1]].forEach(([f,a])=>{osc("sawtooth",f,a,.22,.13);osc("square",f/2,a,.22,.07)});
+  [262,523,659,784,1047,1319].forEach((f,i)=>{osc("sawtooth",f*(1+(i%2?.003:-.003)),2.3,3,.2);osc("triangle",f,2.3,3.1,.22)});
+  // pırıltı
+  for(let i=0;i<22;i++)osc("sine",[2093,2637,3136,4186][R(4)],2.35+i*.095,.3,.05);
+ }catch{}
 }
 function right(t,r){ // takımdan sırası gelen kişi, beş öneriyle
  const P=G.ppl.filter(p=>p.t===t),m=Math.min(...P.map(p=>p.k||0)),w=mix(P.filter(p=>(p.k||0)===m))[0],opts=[];w.k=m+1;
@@ -1289,12 +1343,22 @@ const sides=c=>c.k==="ikili"?[[c.a,c.f],[c.b,c.g]]:c.reps?c.reps.map(n=>[n]):[[c
 // eleme ağacı: sayı takımın sırası, "w0" ilk maçın kazananı
 const TREE={2:[[0,1]],3:[[0,1],["w0",2]],4:[[0,1],[2,3],["w0","w1"]]};
 const bout=(z,j)=>TREE[z.o.length][j]?.map(x=>typeof x==="number"?z.o[x]:z.r[+x[1]]);
+// O Tarafa Bak: her turu kaybeden oyuncu kendisi içer, sonunda takımı da içer
+const look=c=>c.o==="bakd"||c.o==="bakt";
+function lost(c){ // son turu kaybeden oyuncu
+ const z=c.z;if(z.m==="skor")return z.h.length?[c.a,c.b][1-z.h.at(-1)]:"";
+ const j=z.r.length-1;return j<0?"":c.reps[bout(z,j).find(t=>t!==z.r[j])];
+}
+function lookhow(c){
+ const n=lost(c);if(!n)return fill(CATS[c.o].h);
+ return c.z.w!=null?`${nm(who(n))} ${sip(1)} içer, ardından bütün ${crew(n)} ${sip(1)} içer.`:`${nm(who(n))} kaybetti, ${sip(1)} içer.`;
+}
 function turcard(c){
  const z=c.z,L=TREE[z.o.length],j=z.r.length,over=z.w!=null,P=t=>nm(who(c.reps[t])),title=i=>i===L.length-1?"Final":i+1+". maç";
  const list=L.length>1?`<div class="swr">${L.map((_,i)=>{const m=bout(z,i),show=x=>x==null?"?":P(x);return`<p class="${i===j?"on":""}"><span>${title(i)}</span><span>${z.r[i]!=null?`${P(z.r[i])} kazandı`:m.map(show).join(" - ")}</span></p>`}).join("")}</div>`:"";
  let mid,act;
- if(over){mid=`<p class="big">${P(z.w)} kazandı!</p><p class="how">${esc(G.names[z.w])} takımı bir puan alır, diğer takımlar ${sip(1)} içer.</p>`;act=btn("zdone","Puanı yaz","",{main:1})}
- else{const m=bout(z,j);mid=`<p class="big vs">${P(m[0])}<b class="num">${z.p[0]}</b><small>karşı</small><b class="num">${z.p[1]}</b>${P(m[1])}</p>`;
+ if(over){mid=`<p class="big">${P(z.w)} kazandı!</p><p class="how">${look(c)?lookhow(c):`${esc(G.names[z.w])} takımı bir puan alır, diğer takımlar ${sip(1)} içer.`}</p>`;act=btn("zdone","Puanı yaz","",{main:1})}
+ else{const m=bout(z,j);mid=`<p class="big vs">${P(m[0])}<b class="num">${z.p[0]}</b><small>karşı</small><b class="num">${z.p[1]}</b>${P(m[1])}</p>${look(c)?`<p class="how">${lookhow(c)}</p>`:""}`;
   act=m.map((t,i)=>btn("tpt",esc(c.reps[t])+(z.n>1?" aldı":" kazandı"),i+1+"",{v:i,t})).join("")}
  return `<div class="card"><h2>${CATS[c.o||c.k].n}${L.length>1&&!over?": "+title(j):""}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${mid}${list}<div class="row">${act}${z.s.length?btn("tun","Son eli sil","s",{c:"ghost"}):""}</div></div>`;
 }
@@ -1307,9 +1371,10 @@ function zcard(c){
   tiles=S.map((_,s)=>`<p${z.w===s?' class="on"':""}>${names(s,label)}<b class="num pts">${z.p[s]}</b></p>`).join("");
   act=S.map((_,s)=>btn("zpt",names(s)+" aldı",s+1+"",{v:s,t:team(s)})).join("")+(z.h.length?btn("zun","Son eli sil","s",{c:"ghost"}):"");
  }
+ if(look(c))how=lookhow(c);
  if(over){
   top=`<p class="big">${names(z.w,label)} kazandı!</p>`;
-  how=c.k==="takim"?`Diğer takımlar ${sip(1)} içer.`:`${crew(S[1-z.w][0])} ${sip(1)} içer.`;
+  if(!how)how=c.k==="takim"?`Diğer takımlar ${sip(1)} içer.`:`${crew(S[1-z.w][0])} ${sip(1)} içer.`;
   act=btn("zdone","Puanı yaz","",{main:1});
  }
  return `<div class="card"><h2>${CATS[c.o||c.k].n}${c.d?", çift puan":""}</h2><p class="how"><b>${fill(c.x,c)}</b></p>${top}${tiles?`<div class="swr">${tiles}</div>`:""}${how?`<p class="how">${how}</p>`:""}<div class="row">${act}</div></div>`;
@@ -1343,8 +1408,19 @@ function repcard(c){
  const act=c.reps.map((n,t)=>btn(give?"repwin":"dicelost",esc(n),t+1+"",{v:n,t:who(n).t})).join("");
  return `<div class="card"><h2>Temsilciler${c.d?", çift puan":""}</h2><p class="big"${c.x.length>70?' style="font-size:clamp(22px,min(2.7vw,4.6vh),52px)"':""}>${fill(c.x,c)}</p><p class="how">${how}</p><div class="row">${act}</div></div>`;
 }
+const pips=a=>a.map(n=>`<svg viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7" fill="#2b0a12"/>${[[15,15,n%2],[8,8,n>1],[22,22,n>1],[22,8,n>3],[8,22,n>3],[8,15,n>5],[22,15,n>5]].filter(p=>p[2]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff"/>`).join("")}</svg>`).join("");
+/* ---------- Joker çarkı: herkesin adı yazar, durduğu kişi jokeri oynar ---------- */
+const SPIN=5200;
+function wheelcard(c){
+ const n=c.w.length,a=360/n,pt=d=>{const r=d*Math.PI/180;return(195*Math.cos(r)).toFixed(2)+" "+(195*Math.sin(r)).toFixed(2)};
+ const seg=c.w.map((x,i)=>{const fs=Math.min(30,560/n,225/x.length);return`<g transform="rotate(${(i+.5)*a})"><path d="M0 0L${pt(-a/2)}A195 195 0 0 1 ${pt(a/2)}Z" style="fill:${col(who(x).t)}" stroke="#2b0a12" stroke-width="2.5"/><text x="184" y="0" dy=".35em" text-anchor="end" font-size="${fs.toFixed(1)}">${esc(x)}</text></g>`}).join("");
+ const top=c.st===2?`${nm(who(c.p))} jokeri oynuyor!`:c.st?"Çark dönüyor...":"Jokeri kim oynayacak?",how=c.st===2?`5 kez zar atacak. Zarları hazırlayın.`:c.st?"":"Çarkı çevirin, okun gösterdiği kişi 5 kez zar atar.";
+ return `<div class="card"><h2>${CATS.zar5.n}</h2><div class="flip"><svg class="whl${c.st===1?" go":""}" viewBox="-200 -200 420 400" role="img" aria-label="Oyuncu isimleri yazan çark"><g class="wr" style="--to:${c.st?c.to:0}deg">${seg}</g><circle r="26" fill="#2b0a12"/><circle r="11" fill="#ffd23f"/><path d="M178 0L216 -20V20Z" fill="#a8142d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><div><p class="big">${top}</p>${how?`<p class="how">${how}</p>`:""}<div class="row" style="margin-top:20px">${c.st===2?btn("wgo","Zarlara geç","",{main:1}):c.st?"":btn("wspin","Çarkı çevir","",{main:1})}</div></div></div></div>`;
+}
+function wland(){const c=G.cur;c.st=2;const p=who(c.p);p.c++;c.t=p.t;swEnd=performance.now();tune([520,660,780,1040])}
+function wtick(d,end){zt=setTimeout(()=>{if(performance.now()>=end){zt=null;wland();render()}else{beep(900,.04,.1);wtick(d*1.09,end)}},Math.min(d,Math.max(0,end-performance.now())))}
 function dicecard(c){
- const pips=a=>a.map(n=>`<svg viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7" fill="#2b0a12"/>${[[15,15,n%2],[8,8,n>1],[22,22,n>1],[22,8,n>3],[8,22,n>3],[8,15,n>5],[22,15,n>5]].filter(p=>p[2]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff"/>`).join("")}</svg>`).join("");
+ if(c.k==="zar5"&&c.st<3)return wheelcard(c);
  if(c.p)return `<div class="card"><h2>${CATS.zar5.n}</h2><p class="big">${fill(c.x,c)}</p><div class="dice">${[[[1,3],"İstediğin bir kişiye içir"],[[2,4],"Kendin iç"],[[5],"Sen hariç kendi takımın içsin"],[[6],"İstediğin bir takıma içir"]].map(([a,t])=>`<span>${pips(a)}</span><b>${t}</b>`).join("")}</div><p class="how">Her atışın cezası ${sip(1)}.</p><div class="row">${btn("dicedone","5 atış bitti","",{main:1})}</div></div>`;
  const w=c.x.includes("düşük")?"en düşük":"en yüksek";
  return `<div class="card"><h2>Zar</h2><p class="big">${fill(c.x,c)}</p><p class="how">Eşitlikte eşit olanlar yeniden atar. Kim ${w} attı?</p><div class="row">${c.reps.map((n,t)=>btn("dicelost",esc(n),t+1+"",{v:n,t:who(n).t})).join("")}</div></div>`;
@@ -1405,7 +1481,7 @@ function prev(){
  <div class="row" style="margin-top:18px"><button class="cta" data-act="start" id="go" ${ok?"":"disabled"}>${G.started?"Oyuna dön":"Oyunu başlat"}</button><small style="margin:0">${ok?"":"Her takımda en az iki kişi olmalı."}</small></div>`;
 }
 function artOf(c){
- const a=c?.a?who(c.a).t:c?.p?who(c.p).t:c?.t;
+ const a=c?.a?who(c.a).t:c?.p&&!(c.k==="zar5"&&c.st===1)?who(c.p).t:c?.t; // çark dururken belli olsun
  return glasses(col(a??0),col(c?.b?who(c.b).t:a??1));
 }
 function game(){
@@ -1482,6 +1558,7 @@ const respan=()=>G.teams.forEach(T=>T.b=Math.floor(T.pt/G.sp)); // shot sınır�
 function fin(mut,aw,msg){push();mut();const h=hist.pop();finish(aw,msg);hist[hist.length-1]=h} // geri al, mut öncesine döner
 function award(){ // ekranda biten kapışmanın ödülü
  const c=G.cur,z=c.z;
+ if(c.o==="bakt"){const n=c.reps[z.w],l=G.names[who(lost(c)).t];return fin(()=>who(n).w++,[[z.w,1]],`${n} kazandı: ${G.names[z.w]} 1 puan aldı, ${l} takımı ${sip(1)} içer.`)}
  if(c.k==="takim")return A.team(z.w);
  const n=z.w?c.b:c.a;
  c.k==="ikili"?A.pair(n):A.person(n);
@@ -1489,7 +1566,7 @@ function award(){ // ekranda biten kapışmanın ödülü
 function land(){const c=G.cur;c.st=2;swEnd=performance.now();tune(c.pick===c.res?[520,660,780]:[300,220])}
 function settle(){ // yarıda kesilen süreli anları başa al
  stop();const c=G.cur;
- if(c?.k==="kelime"&&c.st===1)c.st=0;if(c?.k==="yazi"&&c.st===1)c.st=2;
+ if(c?.k==="kelime"&&c.st===1)c.st=0;if(c?.k==="yazi"&&c.st===1)c.st=2;if(c?.k==="zar5"&&c.st===1)wland();
  left=c?.s||30;
 }
 const A={
@@ -1558,6 +1635,12 @@ const A={
  coindone(){
   if(performance.now()-swEnd<700)return;const c=G.cur;
   c.pick===c.res?fin(()=>who(c.p).w++,[[c.t,1]],`${c.p} bildi: ${G.names[c.t]} 1 puan aldı, istediği takıma ${sip(1)} içirir.`):finish([],`${c.p} bilemedi, ${G.names[c.t]} takımı ${sip(1)} içti.`)},
+ wspin(){
+  if(G.cur.st)return;push();const c=G.cur,n=c.w.length,i=R(n);
+  c.p=c.w[i];c.to=360*8-(i+.5+(Math.random()-.5)*.7)*360/n;c.st=1; // ok dilimin içinde rastgele bir yerde durur
+  wtick(55,performance.now()+SPIN);render();
+ },
+ wgo(){if(performance.now()-swEnd<700)return;G.cur.st=3;render()},
  dicedone(){finish([],G.cur.p+" zarları attı.")},
  dicelost(n){finish([],`${n} kaybetti, ${G.names[who(n).t]} takımı ${sip(1)} içer.`)},
  repwin(n){const t=who(n).t;fin(()=>who(n).w++,[[t,1]],`${n} kazandı: ${G.names[t]} 1 puan aldı, istediği takıma ${sip(1)} içirir.`)},
@@ -1616,6 +1699,7 @@ const A={
 addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled){A[b.dataset.act](b.dataset.v);if(e.detail)document.activeElement?.closest?.("button")?.blur()}});
 addEventListener("keydown",e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if($("#jk")){if(e.key===" "||e.key==="Enter"||e.key==="Escape"){e.preventDefault();$("#jk").click()}return} // joker gelirken alttaki tuşlar çalışmasın
  if(e.target.closest("input,textarea,select,summary"))return;
  if(e.target.closest("button")&&(e.key===" "||e.key==="Enter"))return;
  const root=ovOn()?$("#ov"):$("#main"),k=e.key.toLowerCase();
@@ -1646,7 +1730,7 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==26){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=26} // kartlar değişince eski desteler atılır
+ if(G.dv!==27){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=27} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;
