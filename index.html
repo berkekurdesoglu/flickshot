@@ -1274,25 +1274,35 @@ function joker(c){
  e.onclick=()=>{if(performance.now()-j0>700)jend()}; // çift basış animasyonu atlamasın
  document.body.append(e);jt=setTimeout(jend,5600);jsound();
 }
-function jsound(){
+function jsound(){ // özgün ses: elektrik birikir, yıldırım düşer, gök gürler, koro ve çanlar
  if(mute)return;
  try{
   ac??=new AudioContext();ac.resume();
-  const t=ac.currentTime+.03,m=js=ac.createGain(),cp=ac.createDynamicsCompressor();m.gain.value=.55;m.connect(cp).connect(ac.destination);
-  const osc=(type,f,at,d,g,to)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t+at+d);v.gain.setValueAtTime(.0001,t+at);v.gain.exponentialRampToValueAtTime(g,t+at+.015);v.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(v).connect(m);o.start(t+at);o.stop(t+at+d+.05)};
-  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),x=buf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
-  const noise=(at,d,type,f0,f1,a,b)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=buf;f.type=type;f.frequency.setValueAtTime(f0,t+at);f.frequency.exponentialRampToValueAtTime(f1,t+at+d);v.gain.setValueAtTime(a,t+at);v.gain.exponentialRampToValueAtTime(b,t+at+d);s.connect(f).connect(v).connect(m);s.start(t+at);s.stop(t+at+d)};
-  // gerilim: yükselen uğultu ve hızlanan vuruşlar
-  noise(0,1.2,"bandpass",300,5000,.01,.35);
-  const o=ac.createOscillator(),lp=ac.createBiquadFilter(),v=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(98,t);o.frequency.exponentialRampToValueAtTime(784,t+1.2);lp.type="lowpass";lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(4000,t+1.2);v.gain.setValueAtTime(.02,t);v.gain.exponentialRampToValueAtTime(.22,t+1.18);v.gain.linearRampToValueAtTime(0,t+1.22);o.connect(lp).connect(v).connect(m);o.start(t);o.stop(t+1.25);
-  for(let a=0,g=.2;a<1.12;a+=g,g=Math.max(.05,g*.84))osc("sine",150,a,.09,.35,60);
-  // patlama
-  osc("sine",130,1.22,1.1,.9,32);noise(1.22,1.6,"highpass",2500,6000,.45,.0005);
-  // zafer melodisi ve uzun akor
-  [[523,1.25],[659,1.4],[784,1.55],[1047,1.7],[784,1.95],[1047,2.1]].forEach(([f,a])=>{osc("sawtooth",f,a,.22,.13);osc("square",f/2,a,.22,.07)});
-  [262,523,659,784,1047,1319].forEach((f,i)=>{osc("sawtooth",f*(1+(i%2?.003:-.003)),2.3,3,.2);osc("triangle",f,2.3,3.1,.22)});
-  // pırıltı
-  for(let i=0;i<22;i++)osc("sine",[2093,2637,3136,4186][R(4)],2.35+i*.095,.3,.05);
+  const t=ac.currentTime+.03,sr=ac.sampleRate,m=js=ac.createGain(),cp=ac.createDynamicsCompressor(),out=ac.createGain();m.gain.value=.8;out.gain.value=.85;m.connect(cp).connect(out).connect(ac.destination);
+  const buf=(s,f)=>{const b=ac.createBuffer(1,sr*s,sr),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=f(i/x.length);return b},rnd=()=>Math.random()*2-1;
+  const white=buf(2,rnd),hall=ac.createConvolver(),wet=ac.createGain();hall.buffer=buf(3,k=>rnd()*(1-k)**3);wet.gain.value=.5;hall.connect(wet).connect(m); // büyük salon yankısı
+  // zarf: [an, seviye] noktaları
+  const env=(pts,out)=>{const v=ac.createGain();v.gain.setValueAtTime(.0001,t);pts.forEach(([at,g],i)=>i?v.gain.exponentialRampToValueAtTime(Math.max(g,.0001),t+at):v.gain.setValueAtTime(Math.max(g,.0001),t+at));v.connect(m);if(out)v.connect(hall);return v};
+  const noise=(type,fr,q,pts,echo)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),e=pts.at(-1)[0];s.buffer=white;s.loop=true;f.type=type;f.Q.value=q;fr.forEach(([at,x],i)=>i?f.frequency.exponentialRampToValueAtTime(x,t+at):f.frequency.setValueAtTime(x,t+at));s.connect(f).connect(env(pts,echo));s.start(t+pts[0][0],Math.random());s.stop(t+e)};
+  const osc=(type,fr,pts,echo,to)=>{const o=ac.createOscillator();o.type=type;fr.forEach(([at,x],i)=>i?o.frequency.exponentialRampToValueAtTime(x,t+at):o.frequency.setValueAtTime(x,t+at));o.connect(to||env(pts,echo));o.start(t+pts[0][0]);o.stop(t+pts.at(-1)[0])};
+  // elektrik birikir
+  noise("bandpass",[[0,180],[1.2,2400]],1.2,[[0,.01],[1.18,.5],[1.23,.0001]]);
+  osc("sawtooth",[[0,55],[1.2,110]],[[0,.02],[1.18,.2],[1.23,.0001]]);
+  for(let a=.1;a<1.15;a+=.03+Math.random()*(1.25-a)*.14)noise("highpass",[[a,3000+Math.random()*4000]],1,[[a,.1+a*.35],[a+.02+Math.random()*.03,.0001]]);
+  // yıldırım düşer, çatırdar
+  noise("highpass",[[1.22,1200]],.7,[[1.22,1],[1.34,.12],[1.36,.6],[1.5,.05],[1.53,.3],[1.8,.0001]],1);
+  osc("sawtooth",[[1.22,3200],[1.5,70]],[[1.22,.4],[1.52,.0001]],1);
+  osc("sine",[[1.22,120],[2.2,30]],[[1.22,1],[2.6,.0001]]);
+  // gök gürültüsü yuvarlanır
+  noise("lowpass",[[1.25,900],[4.4,90]],.8,[[1.25,1],[1.75,.3],[2,.75],[2.5,.22],[2.8,.45],[4.5,.0001]]);
+  // koro
+  const vo=env([[1.4,.0001],[2.05,.6],[3.6,.45],[5.3,.0001]],1);
+  const forms=[[650,5,1],[1080,7,.6],[2650,9,.25]].map(([f,q,g])=>{const b=ac.createBiquadFilter(),v=ac.createGain();b.type="bandpass";b.frequency.value=f;b.Q.value=q;v.gain.value=g;b.connect(v).connect(vo);return b});
+  const choir=ac.createGain();choir.gain.value=.32;forms.forEach(b=>choir.connect(b));
+  [147,220,294,370,440,587].forEach(f=>[-1,1].forEach(d=>osc("sawtooth",[[1.4,f*(1+d*.004)]],[[1.4,0],[5.35,0]],0,choir)));
+  // çarpan çanı: zarlar düşerken büyük vuruş, üstüne yükselen pırıltı
+  [[294,.4],[588,.34],[882,.2],[1213,.13],[1764,.12],[2646,.06]].forEach(([f,g],i)=>osc("sine",[[2.1,f]],[[2.1,g],[5-i*.4,.0001]],1));
+  [587,740,880,1175,1480,1760,2349,2960,3520].forEach((f,i)=>osc("triangle",[[2.15+i*.06,f]],[[2.15+i*.06,.16],[2.95+i*.06,.0001]],1));
  }catch{}
 }
 function right(t,r){ // takımdan sırası gelen kişi, beş öneriyle
