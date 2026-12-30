@@ -1018,6 +1018,7 @@ const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
 const push=()=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift()};
 const sip=n=>n+" yudum";
+const half=q=>Math.floor(q/2); // Sırtını dön: bilinen kelimenin yarısı, aşağı yuvarlanır
 const crew=n=>esc(G.names[who(n).t])+" takımı"; // kişinin takımı, cezayı hep birlikte içer
 const col=t=>`var(--t${t})`;
 const nm=p=>`<span style="background:${col(p.t)};border-radius:.25em;padding:0 .22em">${esc(p.n)}</span>`;
@@ -1438,11 +1439,11 @@ function card(c){
  if(c.k==="cift")act=btn("couple","Uyuştu","1")+btn("none","Uyuşmadı","0",{c:"ghost"});
  if(c.k==="kelime"){
   if(!c.st){body=`<p class="big">${fill("{p}, sırtını TV'ye dön.",c)}</p>`;
-   how=fill("Yalnızca {f} anlatır, konuşarak. Kelimenin kendisi ve kökü söylenmez.",c)+" 30 saniye. Bildiğin kelime kadar yudum dağıtırsın, hiç bilemezsen takımın 1 yudum içer.";
+   how=fill("Yalnızca {f} anlatır, konuşarak. Kelimenin kendisi ve kökü söylenmez.",c)+" 30 saniye. Bildiğin kelimenin yarısı kadar yudum dağıtırsın: 6 kelime 3 yudum, 7 kelime yine 3 yudum.";
    act=btn("wstart","Sırtını döndü, başla","",{main:1})}
   else if(c.st===1){body=`<p class="big" style="font-size:clamp(38px,min(6vw,10vh),120px)">${esc(c.w)}</p>`;how=`Bilinen: <b>${c.q}</b>. Kelimenin kendisi söylenirse "Geç"e basın.`;
    act=btn("wok","Bildi","",{main:1})+btn("wskip","Geç","g",{c:"ghost"})}
-  else{body=`<p class="big">Süre doldu: ${c.q} kelime</p>`;how=c.q?`${nm(who(c.p))} istediği kişilere toplam ${sip(c.q)} içirir.`:`${crew(c.p)} ${sip(1)} içer.`;
+  else{body=`<p class="big">Süre doldu: ${c.q} kelime</p>`;how=half(c.q)?`${nm(who(c.p))} istediği kişilere toplam ${sip(half(c.q))} içirir.`:"Dağıtacak yudum çıkmadı.";
    act=btn("wend","Tamam","",{main:1})}
  }
  return `<div class="card"><h2>${C.n}${c.d?", çift puan":""}</h2>${body}${how?`<p class="how">${how}</p>`:""}${c.k==="kelime"?`<div class="row">${clock}${act}</div>`:`${clock}<div class="row">${act}</div>`}</div>`;
@@ -1598,7 +1599,7 @@ const A={
  wstart(){G.cur.st=1;G.cur.w=deal("kelime");left=30;timer()},
  wok(){G.cur.q++;G.cur.w=deal("kelime");beep(780);render()},
  wskip(){G.cur.w=deal("kelime");render()},
- wend(){const c=G.cur;finish([],c.q?`${c.p} ${c.q} kelime bildi, ${sip(c.q)} dağıtır.`:`Hiç kelime çıkmadı, ${G.names[c.t]} takımı ${sip(1)} içer.`)},
+ wend(){const c=G.cur;finish([],half(c.q)?`${c.p} ${c.q} kelime bildi, ${sip(half(c.q))} dağıtır.`:"Dağıtacak yudum çıkmadı.")},
  unrule(v){push();G.rules.splice(+v,1);render()},
  ok(){G.ov.shift();render()},
  help(){if(tm)stop();G.ov.unshift({k:"help"});render()},
