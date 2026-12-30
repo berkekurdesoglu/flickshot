@@ -14,7 +14,9 @@ Kurulum, dosyalar ve test için README.md'ye bakın. Kullanıcıyla Türkçe kon
 
 - Kartlar basit ve anında yapılabilir olsun. Hazırlık, hayvan sesi ve taklit yok.
 - Oyuncuları her zaman oyun seçer, herkese eşit sıra gelir. Tek istisna joker çarkıdır, tamamen rastgeledir. Bütün takımın aynı anda yaptığı görev yok. Ben hiç, Kim daha çok ve Cümle kurmaca'yı herkes oynar.
-- Puan yalnızca yarışma kartlarında, 1 puan. Ceza 1 yudum, kaybedenin bütün takımı içer.
+- Her kartın puan işareti Tüm Kartlar'da açılıp kapanır (`pays`, `payDef`, `D.p`), çekilen kartta `c.pt` olur ve başlıkta yazar. Varsayılan: kazananı olan yarışma kartları 1 puan, diğerleri puansız. Yalnızca kaybedeni olan kart puanlı yapılırsa öteki takımlar birer puan alır. `h` metinlerinde `{+ +}` puanlı, `{- -}` puansız halidir.
+- Temsilciler türü Takım yarışı'na katıldı. Kartın sonucu yazısından anlaşılır (`lose`, `gift`).
+- Ceza 1 yudum, kaybedenin bütün takımı içer.
 - O Tarafa Bak iki ayrı türdür (`bakd`, `bakt`). Ayarlar'da kendi satırları var, `BASE` sayesinde Bire bir ve Takım yarışı gibi oynanırlar.
 - O Tarafa Bak'ta her turu kaybeden oyuncu 1 yudum içer, sonunda kaybedenin takımı da içer, kazananın takımı 1 puan alır (`look`, `lost`). Turnuvada takımca içen yalnızca finali kaybedendir.
 - Tüm Kartlar (eski Demo Turu): Kartlar listede ya da tek tek gösterilir. Yıldızlananlar her oyunda kesin çıkar (`D.s`, `plan`, `starNow`), kaldırılanlar hiç çıkmaz (`D.x`, `alive`, `gone`). Seçimler o tarayıcıda durur (`flick-yildiz`). Herkeste geçerli olanlar `STARS` listesindedir, liste değişince `STARV` artırılır. 21 sayma oyunu yalnızca Bire bir ve Temsilciler'de var, ikiye iki hali istenmedi.
