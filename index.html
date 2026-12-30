@@ -193,7 +193,6 @@ meydan:[
 ikili:[
 "Eşler birer zar atar. Toplamı büyük olan ikili kazanır, eşitse yeniden atın.",
 "Telefon şarjlarının toplamı yüksek olan ikili kazanır.",
-"Dört kişi sırayla 1, 2 ya da 3 sayı ilerleyerek 21'e sayar. 21 diyenin ikilisi kaybeder.",
 "Eşinle aynı anda bir renk söyle. Aynı rengi ilk tutturan ikili kazanır.",
 "Eşinle aynı anda 1 ile 5 arası sayı göster. İlk tutturan ikili kazanır.",
 "Eşinin sırtına parmağınla bir sayı çiz. İlk bilen ikili kazanır.",
@@ -1006,7 +1005,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j]
 const KEY="tokustur-1",OLD="cinko-gecesi-1";
 let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
 const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
-const blank=()=>({ep:EP,dv:24,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const blank=()=>({ep:EP,dv:25,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
 const RP=5; // kaç puanda bir kural hakkı
 const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -1062,14 +1061,50 @@ const ROUNDS=150;
 /* ---------- Yıldızlı kartlar ----------
    Demo turunda yıldızlanan kartlar tarayıcıda saklanır. Oyun başlarken her birine bir el ayrılır (G.sr),
    o yüzden her oyunda kesin çıkarlar. Ayarlar'da kapalı türler ve çiftsiz kadroda Çift testi atlanır. */
-const STARS=[]; // herkeste baştan yıldızlı olacak kartlar, "tür|kart metni"
+// herkeste baştan yıldızlı olan kartlar, "tür|kart metni". Liste değişince STARV artırılır, her tarayıcıya bir kez eklenir
+const STARV=1,STARS=[
+"temsil|{r}: 21'e kadar sırayla sayın, her seferinde 1, 2 ya da 3 sayı ilerleyin. 21 diyen, takımıyla birlikte [1] içer.",
+"duello|Rakibinin gözüne bakarak \"Sen bir mandalinasın\" de. Sırayla, gülen kaybeder.",
+"ikili|Eşinin sırtına parmağınla bir sayı çiz. İlk bilen ikili kazanır.",
+"kim|Kim daha çok, \"son bir tane\" deyip geceyi uzatır?",
+"zar5|{p}, 5 kez zar at.",
+"duello|Karşılıklı iltifat edin. Önce gülen kaybeder.|30",
+"kim|Kim zengin olsa ilk bizi unutur?",
+"talih|Transfer: {a} ile {b} takım değiştirir. Yeni takımınız sizi alkışla karşılar.",
+"hic|Ben hiç bu odadaki birinin dedikodusunu yapmadım.",
+"kim|Kim yarın sabah \"bir daha asla\" der?",
+"cumle|{p}, bir kelime söyle. Sıra sağa doğru döner: Söylenen bütün kelimeleri baştan tekrar et, sonuna bir kelime ekle, cümle uzasın.",
+"kim|Kim daha çok, kendi şakasına kendi güler?",
+"hic|Ben hiç birinin çok eski fotoğrafını yanlışlıkla beğenmedim.",
+"kim|Kim gizli bir ilişkiyi en uzun süre saklar?",
+"hic|Ben hiç sarhoşken mesaj atmadım.",
+"kim|Kim bir yarışma programında ilk hafta elenir?",
+"kim|Kim telefonunu en çok kaybeder?",
+"hic|Ben hiç bana gelen hediyeyi başkasına vermedim.",
+"hic|Ben hiç evden çıkmadan \"yoldayım\" demedim.",
+"itiraf|{p}, ekran sürene bak ve en çok kullandığın uygulamayı açıkla.",
+"kim|Kim herkesin sırrını bilir ama belli etmez?",
+"duello|Telefonunun şarjı daha yüksek olan kazanır.",
+"meydan|{p}, 15 saniye gülmeden dur. Herkes seni güldürmeye çalışır.|15",
+"kim|Kim daha çok, mesajı okuyup cevap yazmayı unutur?",
+"itiraf|{p}, son bir yılın en rezil anını anlat.",
+"cift|Kim kavgada haksızken bile haklı çıkar?",
+"takim|{r}: Sırayla içinde \"aşk\" geçen bir şarkı söyleyin. Takılan elenir, sona kalan kazanır.",
+"kim|Kim kıyamet kopsa ilk hafta lider olur?",
+"duello|Sırayla 1, 2 ya da 3 sayı ilerleyerek 21'e sayın. 21 diyen kaybeder.",
+"talih|Üstünde kırmızı olan herkes [1] dağıtır. Olmayanlar [1] içer.",
+"kim|Kim dedikoduyu \"kimseye söyleme\" diye başlatır?",
+"kim|Kim son bir yılda en çok değişti?",
+"cift|Yolu kim kaybettirir?",
+"kim|Kim daha çok, \"yoldayım\" deyip hâlâ duştadır?",
+"meydan|{p}, 10 saniyede 3 bahane söyle: Neden geç kaldın?|10"];
 const ALL=[...Object.keys(CARDS).flatMap(k=>[...new Set(CARDS[k])].map(x=>[k,x])),...LUCK.map(l=>["talih",l.x])],keyOf=([k,x])=>k+"|"+x;
 const IX=new Map(ALL.map((a,i)=>[keyOf(a),i])),SKEY="flick-yildiz";
-let demo=false,D={s:[...STARS],o:[],i:0,l:false};
+let demo=false,D={v:STARV,s:[...STARS],o:[],i:0,l:false};
 const saveD=()=>{try{localStorage.setItem(SKEY,JSON.stringify(D))}catch{}};
 function loadD(d){
  if(!d)try{d=JSON.parse(localStorage.getItem(SKEY))}catch{}
- if(d?.s)D={...D,...d};
+ if(d?.s)D={...D,...d,v:STARV,s:d.v===STARV?d.s:[...new Set([...d.s,...STARS])]};
  const seen=D.o.slice(0,D.i).filter(k=>IX.has(k)),rest=D.o.slice(D.i).filter(k=>IX.has(k));
  D.o=[...seen,...rest,...mix([...IX.keys()].filter(k=>!D.o.includes(k)))];D.i=seen.length;
  D.s=D.s.filter(k=>IX.has(k));
@@ -1591,7 +1626,7 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==24){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=24} // kartlar değişince eski desteler atılır
+ if(G.dv!==25){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=25} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;
