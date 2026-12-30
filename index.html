@@ -234,9 +234,9 @@ duello:[
 "\"Evet\" ve \"hayır\" demeden sohbet edin. Önce diyen kaybeder.|30",
 "Arkanızı dönün. Kronometre başlayınca içinizden sayın, 10 saniye olduğunda \"dur\" deyin.|kr"],
 bakd:[
-"Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"],
+"O Tarafa Bak oynayın, {a} başlar. 3 olan kazanır.|skor:3"],
 bakt:[
-"Turnuva. Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1"],
+"O Tarafa Bak turnuvası. Her maçta adı önce yazan başlar, ilk tutturan turu geçer.|tur:1"],
 takim:[
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
@@ -1012,7 +1012,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j]
 const KEY="tokustur-1",OLD="cinko-gecesi-1";
 let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
 const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
-const blank=()=>({ep:EP,dv:25,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const blank=()=>({ep:EP,dv:26,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
 const RP=5; // kaç puanda bir kural hakkı
 const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -1109,9 +1109,12 @@ const ALL=[...Object.keys(CARDS).flatMap(k=>[...new Set(CARDS[k])].map(x=>[k,x])
 const IX=new Map(ALL.map((a,i)=>[keyOf(a),i])),SKEY="flick-yildiz";
 let demo=false,df="",D={v:STARV,s:[...STARS],o:[],i:0,l:false};
 const saveD=()=>{try{localStorage.setItem(SKEY,JSON.stringify(D))}catch{}};
+// yazısı değişen kartların yıldızı kaybolmasın
+const MOVED={["bakd|Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren 1 alır. 3 olan kazanır.|skor:3"]:"bakd|O Tarafa Bak oynayın, {a} başlar. 3 olan kazanır.|skor:3",["bakt|Turnuva. Taş kağıt makası kazanan yukarı, aşağı, sağa ya da sola gösterir, rakibi aynı anda başını çevirir. Aynı yöne bakarsa gösteren turu geçer.|tur:1"]:"bakt|O Tarafa Bak turnuvası. Her maçta adı önce yazan başlar, ilk tutturan turu geçer.|tur:1"};
 function loadD(d){
  if(!d)try{d=JSON.parse(localStorage.getItem(SKEY))}catch{}
  if(d?.s)D={...D,...d,v:STARV,s:d.v===STARV?d.s:[...new Set([...d.s,...STARS])]};
+ for(const f of["s","o"])D[f]=D[f].map(k=>MOVED[k]||k);
  const seen=D.o.slice(0,D.i).filter(k=>IX.has(k)),rest=D.o.slice(D.i).filter(k=>IX.has(k));
  D.o=[...seen,...rest,...mix([...IX.keys()].filter(k=>!D.o.includes(k)))];D.i=seen.length;
  D.s=D.s.filter(k=>IX.has(k));
@@ -1639,7 +1642,7 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==25){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=25} // kartlar değişince eski desteler atılır
+ if(G.dv!==26){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=26} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;

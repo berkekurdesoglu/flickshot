@@ -17,6 +17,7 @@ Kurulum, dosyalar ve test için README.md'ye bakın. Kullanıcıyla Türkçe kon
 - Puan yalnızca yarışma kartlarında, 1 puan. Ceza 1 yudum, kaybedenin bütün takımı içer.
 - O Tarafa Bak iki ayrı türdür (`bakd`, `bakt`). Ayarlar'da kendi satırları var, `BASE` sayesinde Bire bir ve Takım yarışı gibi oynanırlar.
 - Demo Turu: Kartlar tek tek ya da "Tüm kartlar" listesinde gösterilir, yıldızlananlar her oyunda kesin çıkar (`plan`, `starNow`). Yıldızlar o tarayıcıda durur (`flick-yildiz`). Herkeste geçerli olanlar `STARS` listesindedir, liste değişince `STARV` artırılır. 21 sayma oyunu yalnızca Bire bir ve Temsilciler'de var, ikiye iki hali istenmedi.
+- Kart yazısı değişirse eski ve yeni hali `MOVED` listesine eklenir, yoksa o kartın yıldızı kaybolur.
 - "Joker: 5 zar" (`zar5`) nadir karttır. Desteye girmez, ağırlığı bir oyunda tam kaç kez çıkacağıdır (varsayılan 1).
 - 5 puanda bir kural, 10 puanda bir (ayarlanabilir) ceza shot'ı.
 - Kolay, orta, zor ayrımı denendi ve kaldırıldı. Kartlar karışık gelir, ilk kart her zaman Ben hiç.
