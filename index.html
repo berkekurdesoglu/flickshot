@@ -259,6 +259,7 @@ bakd:[
 bakt:[
 "O Tarafa Bak turnuvası. Her maçta adı önce yazan başlar, ilk tutturan turu geçer.|tur:1"],
 takim:[
+"{r}: Arkanızı dönün. Kronometre başlayınca içinizden sayın, 10 saniye olduğunda \"dur\" deyin.|kr",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
 "Taş kağıt makas turnuvası. İki el alan turu geçer.|tur:2",
@@ -1032,7 +1033,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j]
 const KEY="tokustur-1",OLD="cinko-gecesi-1";
 let home=true,G,hist=[],tm=null,left=0,mute=false,fresh=new Set(),drop=false,ac;
 const EP=3; // artırılırsa bütün kayıtlı oyunlar bir kereliğine sıfırlanır
-const blank=()=>({ep:EP,dv:28,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
+const blank=()=>({ep:EP,dv:29,v:"setup",done:false,nt:3,names:[...TN],split:true,wt:{},sp:10,custom:"",ppl:[],teams:[],decks:{},cats:[],round:0,rules:[],ov:[],cur:null,dbl:false,last:"",started:false});
 const RP=5; // kaç puanda bir kural hakkı
 const newTeams=()=>Array.from({length:4},()=>({pt:0,b:0,r:0}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -1350,11 +1351,11 @@ function watch(c){
  const reset=btn("swreset","Sıfırla","s",{c:"ghost"});
  let top=`<p class="num sw" id="sw">${sec(swi?performance.now()-sw0:done?w.t[i]:0)}</p>`,how,act;
  if(swi){how=`Kimse yüksek sesle saymasın. ${esc(P[i])} "dur" deyince durdurun.`;act=btn("swstop","Durdur","",{main:1})+reset}
- else if(!done){how=`Sıra ${nm(who(P[i]))} oyuncusunda. Arkasını dönünce başlatın.${duel?` 10 saniyeye en yakın olan kazanır, kaybedenin bütün takımı ${sip(1)} içer.`:""}`;act=btn("swstart","Başlat","",{main:1})}
+ else if(!done){how=`Sıra ${nm(who(P[i]))} oyuncusunda. Arkasını dönünce başlatın.${duel?` 10 saniyeye en yakın olan kazanır, kaybedenin bütün takımı ${sip(1)} içer.`:c.k==="takim"?` 10 saniyeye en yakın olan kazanır, diğer takımlar ${sip(1)} içer.`:""}`;act=btn("swstart","Başlat","",{main:1})}
  else if(!end){how=`${esc(P[i])} ${sec(off(w.t[i])*10)} saniye şaştı. Şimdi sıra ${nm(who(P[i+1]))} oyuncusunda.`;act=btn("swnext","Sıradaki: "+esc(P[i+1]),"",{main:1})+reset}
  else{const d=w.t.map(off),m=Math.min(...d),z=d.filter(x=>x===m).length>1?-1:d.indexOf(m);
   top=`<p class="big">${z<0?"Berabere!":nm(who(P[z]))+" kazandı!"}</p>`;
-  how=z<0?"En yakın olanlar 10 saniyeden aynı kadar şaştı, puan yok.":P.map((n,j)=>`${esc(n)} ${sec(d[j]*10)}`).join(", ")+" saniye şaştı. "+(duel?`${crew(P[1-z])} ${sip(1)} içer.`:`${nm(who(P[z]))} istediği 3 kişiye ${sip(1)} içirir.`);
+  how=z<0?"En yakın olanlar 10 saniyeden aynı kadar şaştı, puan yok.":P.map((n,j)=>`${esc(n)} ${sec(d[j]*10)}`).join(", ")+" saniye şaştı. "+(duel?`${crew(P[1-z])} ${sip(1)} içer.`:c.k==="takim"?`Diğer takımlar ${sip(1)} içer.`:`${nm(who(P[z]))} istediği 3 kişiye ${sip(1)} içirir.`);
   act=btn("swdone",z<0?"Devam":"Puanı yaz","",{main:1,v:z<0?"":P[z]})+reset}
  return `<div class="card"><h2>${CATS[c.k].n}: 10 saniyeyi tuttur${c.d?", çift puan":""}</h2>${!i&&!done&&!swi?`<p class="how"><b>${fill(c.x,c)}</b></p>`:""}${top}${row}<p class="how">${how}</p><div class="row">${act}</div></div>`;
 }
@@ -1707,7 +1708,7 @@ const A={
  swreset(){stop();const w=G.cur.sw;w.t.length=w.i;render()},
  swnext(){G.cur.sw.i++;render()},
  swdone(v){if(performance.now()-swEnd<800)return; // çift basışta sonuç ekranı atlanmasın
-  if(!v)return A.none();if(G.cur.k==="duello")return A.person(v);
+  if(!v)return A.none();if(G.cur.k==="duello")return A.person(v);if(G.cur.k==="takim")return A.team(G.cur.reps.indexOf(v));
   const t=who(v).t;fin(()=>who(v).w++,[[t,1]],`${v} kazandı: ${G.names[t]} 1 puan aldı, ${v} istediği 3 kişiye ${sip(1)} içirir.`)},
  wstart(){G.cur.st=1;G.cur.w=deal("kelime");left=30;timer()},
  wok(){G.cur.q++;G.cur.w=deal("kelime");beep(780);render()},
@@ -1757,7 +1758,7 @@ function boot(d){
  if(s?.teams?.length&&s.teams[0].pt==null){const{sample,nt,names,split,off,custom,ppl}=s;s={sample,nt,names,split,off,custom,ppl:ppl.map(p=>({...p,c:0,w:0,s:0,f:0}))}} // tombalalı sürümden yalnızca kadro ve ayarlar gelir
  if(s&&s.ep!==EP){s=null;d=null;try{localStorage.removeItem(OLD)}catch{}}
  G={...blank(),...(s||{})};
- if(G.dv!==28){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=28} // kartlar değişince eski desteler atılır
+ if(G.dv!==29){G.sg=null;G.sh=[];G.decks={};G.cats=[];G.cur=null;(G.off||[]).forEach(k=>G.wt[k]=0);G.dbl=false;G.ov.forEach(o=>{delete o.p;delete o.g;delete o.spin});G.teams.forEach(T=>T.r??=Math.floor(T.pt/RP));G.ov=G.ov.filter(o=>o.k!=="kural");G.dv=29} // kartlar değişince eski desteler atılır
  if(s&&s.done==null){if(G.sample){G=blank()}else G.done=G.ppl.length>0} // eski örnek isimler silinir, gerçek kadro kalır
  G.names=G.names.map((n,i)=>n===TOLD[i]?TN[i]:n);
  delete G.off;delete G.sample;delete G.raw;
