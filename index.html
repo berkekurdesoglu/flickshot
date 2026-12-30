@@ -172,12 +172,11 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
 .jw{font:400 clamp(70px,min(22vw,44vh),460px)/1 "Paytone One","Arial Black",sans-serif;color:var(--red);-webkit-text-stroke:.09em #fff;paint-order:stroke fill;filter:drop-shadow(0 .05em 0 var(--deep))}
 .jw span{display:inline-block;animation:jpop .5s calc(1.25s + var(--i)*.09s) cubic-bezier(.3,1.7,.5,1) backwards}
 .jd{display:flex;gap:clamp(10px,1.6vw,30px)}.jd svg{width:clamp(44px,min(7vw,12vh),130px);animation:jdice .6s calc(2.1s + var(--i)*.1s) cubic-bezier(.3,1.4,.5,1) backwards}
-.js{font-size:clamp(22px,min(3vw,5.4vh),60px);font-weight:800;animation:jup .4s 2.7s backwards}
 .jb{position:absolute;left:50%;top:50%}.jb i{position:absolute;width:clamp(10px,1.3vw,24px);aspect-ratio:1.7;border-radius:3px;opacity:0;animation:jbit 2.6s 1.25s cubic-bezier(.1,.7,.4,1)}
 .jf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:jflash .55s 1.2s}
 @keyframes jout{to{opacity:0}}@keyframes jgrow{from{scale:0}}@keyframes jspin{to{rotate:360deg}}@keyframes jflash{from{opacity:1}}
 @keyframes jcard{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(.8)}30%{transform:scale(.85) rotate(-3deg)}42%{transform:scale(.9) rotate(4deg)}53%{transform:scale(.95) rotate(-5deg)}63%{transform:scale(1) rotate(6deg)}72%{transform:scale(1.05) rotate(-7deg)}80%{transform:scale(1.1) rotate(8deg)}88%{transform:scale(1.18) rotate(-9deg)}95%{opacity:1;transform:scale(1.3) rotate(9deg)}100%{opacity:0;transform:scale(2)}}
-@keyframes jpop{from{opacity:0;transform:translateY(-60vh) scale(2.2)}}@keyframes jdice{from{opacity:0;transform:translateY(60vh) rotate(-540deg)}}@keyframes jup{from{opacity:0;transform:translateY(40px)}}
+@keyframes jpop{from{opacity:0;transform:translateY(-60vh) scale(2.2)}}@keyframes jdice{from{opacity:0;transform:translateY(60vh) rotate(-540deg)}}
 @keyframes jbit{0%{opacity:1;transform:scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 25vh)) rotate(var(--r))}}
 @keyframes jshake{20%{transform:translate(-14px,10px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(6px,5px)}}
 @media(max-width:860px){
@@ -1270,7 +1269,7 @@ function joker(c){
  jend();j0=performance.now();
  const e=document.createElement("div");e.id="jk";e.setAttribute("role","alert");
  const bits=Array.from({length:44},(_,i)=>{const a=Math.random()*6.283,d=35+Math.random()*50;return`<i style="--x:${(Math.cos(a)*d).toFixed(1)}vw;--y:${(Math.sin(a)*d).toFixed(1)}vh;--r:${R(900)-450}deg;background:${["var(--t0)","var(--t1)","var(--t2)","var(--t3)","#fff","var(--red)"][i%6]}"></i>`}).join("");
- e.innerHTML=`<div class="ry"></div><div class="jb">${bits}</div><div class="jc" aria-hidden="true">?</div><div class="jm"><p class="jw" aria-label="Joker!">${[..."JOKER!"].map((l,i)=>`<span aria-hidden="true" style="--i:${i}">${l}</span>`).join("")}</p><div class="jd" aria-hidden="true">${pips([1,2,3,5,6])}</div><p class="js">Çok nadir kart! Şimdi çark dönecek.</p></div><div class="jf"></div>`;
+ e.innerHTML=`<div class="ry"></div><div class="jb">${bits}</div><div class="jc" aria-hidden="true">?</div><div class="jm"><p class="jw" aria-label="Joker!">${[..."JOKER!"].map((l,i)=>`<span aria-hidden="true" style="--i:${i}">${l}</span>`).join("")}</p><div class="jd" aria-hidden="true">${pips([1,2,3,5,6])}</div></div><div class="jf"></div>`;
  e.querySelectorAll(".jd svg").forEach((s,i)=>s.style.setProperty("--i",i));
  e.onclick=()=>{if(performance.now()-j0>700)jend()}; // çift basış animasyonu atlamasın
  document.body.append(e);jt=setTimeout(jend,5600);jsound();
