@@ -360,7 +360,7 @@ const LUCK=[
 {x:"Af çıktı: Yürürlükteki bütün kurallar kalkar.",e:"af"},
 {x:"Üstünde kırmızı olan herkes [1] dağıtır. Olmayanlar [1] içer."}];
 
-// 5 puanda bir kural koyan kişiye üçü sunulur, {p} odur. Sonda |5 varsa kural 5 el sürer.
+// 5 puanda bir kural koyan kişiye beşi sunulur, {p} odur. Sonda |5 varsa kural 5 el sürer.
 const RULES=[
 "5 el boyunca herkes içkisini sağındakiyle değiştirir.|5",
 "Kimse \"içmek\" kelimesini kullanamaz.",
@@ -1242,9 +1242,9 @@ function draw(){
  G.cur=c;drop=true;left=c.s||(c.k==="kelime"?30:0);
  tune([330,440,590]);render();
 }
-function right(t,r){ // takımdan sırası gelen kişi, üç öneriyle
+function right(t,r){ // takımdan sırası gelen kişi, beş öneriyle
  const P=G.ppl.filter(p=>p.t===t),m=Math.min(...P.map(p=>p.k||0)),w=mix(P.filter(p=>(p.k||0)===m))[0],opts=[];w.k=m+1;
- while(opts.length<3){const o=deal("rules");if(!opts.includes(o)&&!G.rules.some(r=>r.o===o))opts.push(o)}
+ while(opts.length<5){const o=deal("rules");if(!opts.includes(o)&&!G.rules.some(r=>r.o===o))opts.push(o)}
  return{k:"kural",t,r,win:w.n,opts};
 }
 function give(t,n){
@@ -1316,7 +1316,8 @@ function zcard(c){
 }
 const ruletext=(o,c)=>esc(o.split("|")[0]).replace("{p}",()=>esc(c.win));
 function rulebox(c){
- return `<h2 class="sm">${esc(G.names[c.t])} ${c.r} puan oldu, kural hakkı!</h2><p><b>${esc(c.win)}</b> kuralı koyuyor. Kural 20 el geçerli, uymayan ${sip(1)} içer. Birini seçin ya da kendi kuralınızı yazın.</p><div class="opts">${c.opts.map((o,i)=>btn("rule",ruletext(o,c),i+1+"",{v:o})).join("")}</div><form class="add" id="rulef"><input type="text" id="rt" maxlength="90" autocomplete="off" placeholder="Kendi kuralınızı yazın" aria-label="Kendi kuralınız" value="${esc(c.rt||"")}"><button>Kural başlasın</button></form><div class="row">${btn("ok","Kural koyma","0",{c:"ghost"})}</div>`;
+ if(c.g==null)return `<h2>${c.r} puan!</h2><p><b>${esc(G.names[c.t])}</b> istediği takıma ${sip(1)} içirir, sonra bir kural koyar. Hangi takım içsin?</p><div class="row">${[...Array(G.nt).keys()].filter(t=>t!==c.t).map((t,i)=>btn("treat",esc(G.names[t]),i+1+"",{v:t,t})).join("")}</div>`;
+ return `<h2 class="sm">${esc(G.names[c.g])} ${sip(1)} içsin!</h2><p>Şimdi <b>${esc(c.win)}</b> kuralı koyuyor. Kural 20 el geçerli, uymayan ${sip(1)} içer. Birini seçin ya da kendi kuralınızı yazın.</p><div class="opts">${c.opts.map((o,i)=>btn("rule",ruletext(o,c),i+1+"",{v:o})).join("")}</div><form class="add" id="rulef"><input type="text" id="rt" maxlength="90" autocomplete="off" placeholder="Kendi kuralınızı yazın" aria-label="Kendi kuralınız" value="${esc(c.rt||"")}"><button>Kural başlasın</button></form><div class="row">${btn("ok","Kural koyma","0",{c:"ghost"})}</div>`;
 }
 function kimcard(c){
  const n=x=>c.v.filter(v=>v===x).length,P=G.ppl,top=Math.max(...P.map(p=>n(p.n)));
@@ -1469,7 +1470,7 @@ function overlay(){
   <div class="row"><b>Ceza shot'ı kaç puanda bir?</b>${[5,10,15,20].map(n=>`<button data-act="sp" data-v="${n}" class="opt" aria-pressed="${G.sp===n}">${n}</button>`).join("")}</div>
   <div class="row">${btn("ok","Tamam","",{main:1})}${btn("wreset","Varsayılana dön","",{c:"ghost"})}</div>`;
  }
- if(o.k==="help")h=`<h2 style="font-size:clamp(32px,4vw,64px)">Nasıl oynanır</h2><ul><li><b>Gerekenler:</b> bir çift zar ve 1 TL madeni para. Zarı kendiniz atarsınız, yazı turayı ekran atar. Para başka kartlarda lazım.</li><li>Oyunu bir kişi laptoptan yönetir, herkes TV'den izler. Boşluk yeni kart açar, düğmelerin yanındaki tuşlar da çalışır. Z geri alır.</li><li>Oyun ${ROUNDS} el sürer. Sonunda en çok puanı olan takım kazanır.</li><li>Kartı yüksek sesle okuyun, kapışmayı yapın, kazananı seçin. Yarışma kartları 1 puan, sohbet, zar ve kelime kartları puansız. Ceza her kartta 1 yudum, kaybedenin bütün takımı içer.</li><li>Her ${G.sp} puanda takımınız bir ceza shot'ı kazanır ve bir rakip takım seçer. O takımın hepsi içer, içmeyen olursa 1 puan kaybederler.</li><li>Her ${RP} puanda takımınızdan biri 20 el sürecek bir kural koyar.</li><li>Kart türlerinin sıklığını Ayarlar'dan değiştirin. Puan durumu "Karne"de.</li><li>Kimse bir karta zorlanmaz. Pas her zaman geçerli.</li><li>Araya su koyun, eve dönüşü baştan ayarlayın.</li></ul>${btn("ok","Anladık","",{main:1})}`;
+ if(o.k==="help")h=`<h2 style="font-size:clamp(32px,4vw,64px)">Nasıl oynanır</h2><ul><li><b>Gerekenler:</b> bir çift zar ve 1 TL madeni para. Zarı kendiniz atarsınız, yazı turayı ekran atar. Para başka kartlarda lazım.</li><li>Oyunu bir kişi laptoptan yönetir, herkes TV'den izler. Boşluk yeni kart açar, düğmelerin yanındaki tuşlar da çalışır. Z geri alır.</li><li>Oyun ${ROUNDS} el sürer. Sonunda en çok puanı olan takım kazanır.</li><li>Kartı yüksek sesle okuyun, kapışmayı yapın, kazananı seçin. Yarışma kartları 1 puan, sohbet, zar ve kelime kartları puansız. Ceza her kartta 1 yudum, kaybedenin bütün takımı içer.</li><li>Her ${G.sp} puanda takımınız bir ceza shot'ı kazanır ve bir rakip takım seçer. O takımın hepsi içer, içmeyen olursa 1 puan kaybederler.</li><li>Her ${RP} puanda istediğiniz takıma 1 yudum içirirsiniz, takımınızdan biri de 20 el sürecek bir kural koyar.</li><li>Kart türlerinin sıklığını Ayarlar'dan değiştirin. Puan durumu "Karne"de.</li><li>Kimse bir karta zorlanmaz. Pas her zaman geçerli.</li><li>Araya su koyun, eve dönüşü baştan ayarlayın.</li></ul>${btn("ok","Anladık","",{main:1})}`;
  if(o.k==="report"){
   const top=(f)=>{const m=Math.max(...G.ppl.map(p=>p[f]||0));return m?`<b>${G.ppl.filter(p=>p[f]===m).map(p=>esc(p.n)).join(", ")}</b> (${m})`:"henüz yok"};
   h=`<h2 style="font-size:clamp(32px,4vw,64px)">${o.end?champ():"Gecenin karnesi"}</h2><p>${order().map(t=>`<b>${esc(G.names[t])}</b>: ${score(t)} puan`).join("<br>")}</p><ul><li>Takımına en çok kazandıran: ${top("w")}</li><li>En çok oy alan: ${top("f")}</li><li>En çok ceza shot'ı içen takım: ${(m=>m?`<b>${[...Array(G.nt).keys()].filter(t=>G.teams[t].sh===m).map(t=>esc(G.names[t])).join(", ")}</b> (${m})`:"henüz yok")(Math.max(...G.teams.slice(0,G.nt).map(T=>T.sh||0)))}</li><li>En çok pas geçen: ${top("s")}</li><li>Oynanan el: <b>${G.round}</b></li></ul><div class="row">${o.end?btn("ok","Kapat","",{main:1}):btn("ok","Oyuna devam","",{main:1})}${btn("again","Yeni oyun başlat")}</div>`}
@@ -1563,7 +1564,9 @@ const A={
  sipped(){finish([])},
  trap(){finish([],"Tuzaktan sağ çıktınız.")},
  boom(v){finish([],G.names[v]+" patladı, takımca 1 yudum.")},
+ treat(t){G.ov[0].g=+t;swEnd=performance.now();tune([520,780]);render()}, // 5 puan: seçilen takım içer, sırada kural var
  rule(o){
+  if(o&&performance.now()-swEnd<500)return; // çift basış kural seçmesin
   const c=G.ov[0],own=$("#rt").value.trim();
   if(!o&&!own)return $("#rt").focus();
   const h=o?ruletext(o,c):esc(own);push();G.ov.shift();tune([520,780]);G.rules.push({h:`<b>${esc(c.win)}:</b> ${h}`,u:G.round+(+o?.split("|")[1]||20),o});

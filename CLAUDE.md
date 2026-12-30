@@ -20,7 +20,7 @@ Kurulum, dosyalar ve test için README.md'ye bakın. Kullanıcıyla Türkçe kon
 - Kart yazısı değişirse eski ve yeni hali `MOVED` listesine eklenir, yoksa o kartın yıldızı kaybolur.
 - Sırtını dön: Bilinen kelimenin yarısı kadar yudum dağıtılır, aşağı yuvarlanır (`half`). Bilemeyene ceza yok.
 - "Joker: 5 zar" (`zar5`) nadir karttır. Desteye girmez, ağırlığı bir oyunda tam kaç kez çıkacağıdır (varsayılan 1).
-- 5 puanda bir kural, 10 puanda bir (ayarlanabilir) ceza shot'ı.
+- Her 5'in katında (5, 10, 15...) takım istediği takıma 1 yudum içirir ve 5 öneriden bir kural koyar. 10 puanda bir (ayarlanabilir) ceza shot'ı.
 - Kolay, orta, zor ayrımı denendi ve kaldırıldı. Kartlar karışık gelir, ilk kart her zaman Ben hiç.
 - İstenmeyen kart tarzları: ilk dokunan ya da ilk kalkan kazanır, denge ve dayanma, şınav ve plank, bozuk para ya da peçete atma, "ilk şunu diyen", yasak kelime, alından peçete düşürme.
 - Sevilen tarzlar: taş kağıt makas, turnuva, bakışma, blöf, şans ve telefon karşılaştırma, eşinle uyuşma.
